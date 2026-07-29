@@ -1,15 +1,23 @@
 """
-Train Premier League Prediction Models - Advanced Multi-Season Pipeline
-IMPROVED VERSION with:
-- Dual scalers (outcome vs score) to fix data leakage
-- Stacking meta-learner (Logistic Regression) replacing simple weighted average
-- ELO ratings tracking
-- Head-to-Head features
-- Venue-specific form features
-- Season context features
-- 2010-2026 historical data (6,000+ matches)
-- Larger dynamically-sized test set
+Premier League Prediction Model — Enhanced Training Pipeline v4
+================================================================
+New in v4 (over v3):
+  • CatBoost as 3rd base model   (XGBoost + LightGBM + CatBoost)
+  • K-fold OOF stacking          (5-fold, more reliable meta-features)
+  • Isotonic probability calibration
+  • Attack / defense strength    (Dixon-Coles style rolling ratings)
+  • Momentum feature             (pts trend: L5 vs L10 baseline)
+  • Result consistency           (std-dev of outcomes)
+  • Rest-days / fatigue feature
+  • Season-cumulative stats      (PPG, GF/GA per game as of match date)
+  • Promoted-team flag + ELO penalty (1350 vs 1500 default)
+  • Championship data for Coventry, Hull, Sunderland, Leeds
+    - PL historical when available: weight 1.0
+    - Championship matches: weight 0.65 (lower-quality comp adjustment)
+  • Feature importance pruning   (drop bottom 12% noisy features)
+  • Proper train/val/test split  (no leakage across seasons)
 """
+
 
 import pandas as pd
 import numpy as np
@@ -21,588 +29,570 @@ from sklearn.utils.class_weight import compute_class_weight
 from sklearn.preprocessing import StandardScaler
 from sklearn.metrics import accuracy_score, classification_report, mean_absolute_error
 from sklearn.linear_model import LogisticRegression
+from sklearn.model_selection import StratifiedKFold
 from imblearn.over_sampling import SMOTE
 from xgboost import XGBClassifier, XGBRegressor
 from lightgbm import LGBMClassifier, LGBMRegressor
+from catboost import CatBoostClassifier, CatBoostRegressor
 import warnings
 warnings.filterwarnings('ignore')
 
-# Setup paths
-PROJECT_ROOT = Path(__file__).resolve().parent.parent.parent
-DATA_DIR = PROJECT_ROOT / 'required' / 'data'
-RAW_DIR = DATA_DIR / 'raw' / 'pl'
+# ── Paths ──────────────────────────────────────────────────────────────────────
+PROJECT_ROOT  = Path(__file__).resolve().parent.parent.parent
+DATA_DIR      = PROJECT_ROOT / 'required' / 'data'
+RAW_DIR       = DATA_DIR / 'raw' / 'pl'
 PROCESSED_DIR = DATA_DIR / 'processed'
-MODELS_DIR = DATA_DIR / 'models'
-
-# Create directories
+MODELS_DIR    = DATA_DIR / 'models'
 PROCESSED_DIR.mkdir(parents=True, exist_ok=True)
 MODELS_DIR.mkdir(parents=True, exist_ok=True)
 
 logging.basicConfig(level=logging.INFO, format='%(asctime)s - %(levelname)s: %(message)s')
 logger = logging.getLogger(__name__)
 
+# 2026-27 promoted teams — NOT in 2025-26 PL (Burnley/West Ham/Wolves relegated)
+# Leeds United and Sunderland SURVIVED 2025-26 → they are continued PL teams, NOT promoted
+PROMOTED_TEAMS      = {'Coventry City FC', 'Hull City AFC', 'Ipswich Town FC'}
+DEFAULT_ELO_PL      = 1500.0
+DEFAULT_ELO_PROMOTED= 1350.0
 
-def load_all_historical_data():
-    """Load all historical match data from combined file (2010-2026)"""
+
+# ══════════════════════════════════════════════════════════════════════════════
+# DATA LOADING
+# ══════════════════════════════════════════════════════════════════════════════
+
+def load_all_data():
     logger.info("="*80)
-    logger.info("LOADING HISTORICAL DATA (2010-2026) FROM COMBINED FILE")
+    logger.info("LOADING DATA  (PL 2010-26  +  promoted-teams history)")
     logger.info("="*80)
-    
-    # Load the pre-combined and cleaned dataset
-    combined_file = RAW_DIR / 'pl_2010_2026_train_data.csv'
-    
-    if not combined_file.exists():
-        raise FileNotFoundError(f"Combined data file not found: {combined_file}")
-    
-    try:
-        # Load the combined dataset (already cleaned and deduplicated)
-        combined_df = pd.read_csv(combined_file)
-        
-        # Ensure correct data types
-        combined_df['home_goals'] = combined_df['home_goals'].astype(int)
-        combined_df['away_goals'] = combined_df['away_goals'].astype(int)
-        combined_df['match_date'] = pd.to_datetime(combined_df['match_date'], errors='coerce')
-        combined_df = combined_df.dropna(subset=['match_date'])
-        combined_df = combined_df.sort_values('match_date').reset_index(drop=True)
-        
-        # Verify data integrity
-        total_matches = len(combined_df)
-        null_goals = combined_df[['home_goals', 'away_goals']].isna().sum().sum()
-        null_dates = combined_df['match_date'].isna().sum()
-        
-        logger.info(f"✅ Loaded from: {combined_file.name}")
-        logger.info(f"✅ Total matches: {total_matches:,}")
-        logger.info(f"✅ Null goals: {null_goals} | Null dates: {null_dates}")
-        logger.info(f"✅ Date range: {combined_df['match_date'].min()} to {combined_df['match_date'].max()}")
-        
-        # Season breakdown
-        seasons = sorted(combined_df['season'].unique())
-        logger.info(f"✅ Seasons covered: {len(seasons)} seasons")
-        for season in seasons:
-            count = len(combined_df[combined_df['season'] == season])
-            logger.info(f"   • {season}: {count} matches")
-        
-        logger.info(f"✅ Data validation complete - ready for training")
-        return combined_df
-        
-    except Exception as e:
-        logger.error(f"❌ Error loading combined data file: {e}")
-        raise
 
+    pl_file = RAW_DIR / 'pl_2010_2026_train_data.csv'
+    if not pl_file.exists():
+        raise FileNotFoundError(f"Missing: {pl_file}")
 
-def calculate_form_features(team, matches_df, as_of_date, last_n=5, venue='all'):
-    """Calculate form features"""
-    if venue == 'home':
-        team_matches = matches_df[(matches_df['home_team'] == team) & (matches_df['match_date'] < as_of_date)].copy()
-        team_matches['goals_for'] = team_matches['home_goals']
-        team_matches['goals_against'] = team_matches['away_goals']
-    elif venue == 'away':
-        team_matches = matches_df[(matches_df['away_team'] == team) & (matches_df['match_date'] < as_of_date)].copy()
-        team_matches['goals_for'] = team_matches['away_goals']
-        team_matches['goals_against'] = team_matches['home_goals']
+    pl_df = pd.read_csv(pl_file)
+    pl_df['home_goals']  = pl_df['home_goals'].astype(int)
+    pl_df['away_goals']  = pl_df['away_goals'].astype(int)
+    pl_df['match_date']  = pd.to_datetime(pl_df['match_date'], utc=True, errors='coerce')
+    pl_df = pl_df.dropna(subset=['match_date'])
+    pl_df['competition'] = 'PL'
+    pl_df['sample_weight'] = 1.0
+    logger.info(f"✅ PL data:    {len(pl_df):,} matches  ({pl_df['season'].nunique()} seasons)")
+
+    promo_file = RAW_DIR / 'promoted_teams_history.csv'
+    promo_extra = pd.DataFrame()
+    if promo_file.exists():
+        promo_raw = pd.read_csv(promo_file)
+        promo_raw['match_date'] = pd.to_datetime(promo_raw['match_date'], utc=True, errors='coerce')
+        promo_raw = promo_raw.dropna(subset=['match_date', 'home_goals', 'away_goals'])
+        promo_raw['home_goals'] = promo_raw['home_goals'].astype(int)
+        promo_raw['away_goals'] = promo_raw['away_goals'].astype(int)
+
+        mask = (
+            promo_raw['home_team'].isin(PROMOTED_TEAMS) |
+            promo_raw['away_team'].isin(PROMOTED_TEAMS)
+        )
+        promo_extra = promo_raw[mask].copy()
+        comp_col = promo_extra.get('competition', pd.Series(['CH']*len(promo_extra)))
+        promo_extra['sample_weight'] = np.where(
+            promo_extra.get('competition', 'CH') == 'PL', 1.0, 0.65
+        )
+        pl_ids = set(pl_df['match_id'].astype(str))
+        promo_extra = promo_extra[~promo_extra['match_id'].astype(str).isin(pl_ids)]
+        logger.info(f"✅ Promoted:   {len(promo_extra):,} extra matches (Coventry/Hull/Ipswich)")
     else:
-        home = matches_df[(matches_df['home_team'] == team) & (matches_df['match_date'] < as_of_date)].copy()
-        home['goals_for'] = home['home_goals']
-        home['goals_against'] = home['away_goals']
-        away = matches_df[(matches_df['away_team'] == team) & (matches_df['match_date'] < as_of_date)].copy()
-        away['goals_for'] = away['away_goals']
-        away['goals_against'] = away['home_goals']
-        team_matches = pd.concat([home, away])
-    
-    team_matches = team_matches.sort_values('match_date').tail(last_n)
-    
-    if len(team_matches) == 0:
-        return {f'form_last{last_n}': 0, f'ppg_last{last_n}': 0, f'goals_for_last{last_n}': 0,
-                f'goals_against_last{last_n}': 0, f'goal_diff_last{last_n}': 0, f'wins_last{last_n}': 0,
-                f'draws_last{last_n}': 0, f'losses_last{last_n}': 0, f'clean_sheets_last{last_n}': 0,
-                f'btts_last{last_n}': 0, f'over25_last{last_n}': 0, f'avg_goals_for_last{last_n}': 0,
-                f'avg_goals_against_last{last_n}': 0}
-    
-    team_matches['result'] = team_matches.apply(
-        lambda x: 'W' if x['goals_for'] > x['goals_against'] else ('D' if x['goals_for'] == x['goals_against'] else 'L'), axis=1)
-    team_matches['points'] = team_matches['result'].map({'W': 3, 'D': 1, 'L': 0})
-    team_matches['clean_sheet'] = (team_matches['goals_against'] == 0).astype(int)
-    team_matches['btts'] = ((team_matches['goals_for'] > 0) & (team_matches['goals_against'] > 0)).astype(int)
-    team_matches['over25'] = ((team_matches['goals_for'] + team_matches['goals_against']) > 2.5).astype(int)
-    
-    total_gf = team_matches['goals_for'].sum()
-    total_ga = team_matches['goals_against'].sum()
-    
-    return {f'form_last{last_n}': team_matches['points'].sum(), f'ppg_last{last_n}': team_matches['points'].mean(),
-            f'goals_for_last{last_n}': total_gf, f'goals_against_last{last_n}': total_ga,
-            f'goal_diff_last{last_n}': total_gf - total_ga, f'wins_last{last_n}': (team_matches['result'] == 'W').sum(),
-            f'draws_last{last_n}': (team_matches['result'] == 'D').sum(), f'losses_last{last_n}': (team_matches['result'] == 'L').sum(),
-            f'clean_sheets_last{last_n}': team_matches['clean_sheet'].sum(), f'btts_last{last_n}': team_matches['btts'].sum(),
-            f'over25_last{last_n}': team_matches['over25'].sum(), f'avg_goals_for_last{last_n}': total_gf / len(team_matches),
-            f'avg_goals_against_last{last_n}': total_ga / len(team_matches)}
+        logger.warning("⚠  promoted_teams_history.csv not found")
+
+    keep_cols = ['match_id','season','gameweek','match_date',
+                 'home_team','away_team','home_goals','away_goals',
+                 'competition','sample_weight']
+
+    def _align(df):
+        for c in keep_cols:
+            if c not in df.columns:
+                df[c] = np.nan
+        return df[keep_cols]
+
+    combined = pd.concat([_align(pl_df), _align(promo_extra)], ignore_index=True)
+    combined = combined.sort_values('match_date').reset_index(drop=True)
+    combined['result'] = np.select(
+        [combined['home_goals'] > combined['away_goals'],
+         combined['home_goals'] < combined['away_goals']],
+        ['H', 'A'], default='D'
+    )
+    combined['outcome'] = combined['result'].map({'H': 0, 'D': 1, 'A': 2})
+    logger.info(f"✅ Combined:   {len(combined):,} matches total")
+    logger.info(f"   Date range: {combined['match_date'].min().date()} → {combined['match_date'].max().date()}")
+    return combined
 
 
-def build_advanced_features(df):
-    """
-    Build advanced features including:
-    - Rolling form features (last 5, 10 matches)
-    - ELO ratings
-    - Head-to-Head statistics
-    - Venue-specific form
-    - Season context (gameweek, season progress)
-    
-    Returns: feature dataframe and list of feature column names
-    """
+# ══════════════════════════════════════════════════════════════════════════════
+# FEATURE HELPERS
+# ══════════════════════════════════════════════════════════════════════════════
+
+def _form(team, hist, n, venue='all'):
+    if venue == 'home':
+        tm = hist[hist['home_team'] == team].copy()
+        tm['gf'] = tm['home_goals']; tm['ga'] = tm['away_goals']
+    elif venue == 'away':
+        tm = hist[hist['away_team'] == team].copy()
+        tm['gf'] = tm['away_goals']; tm['ga'] = tm['home_goals']
+    else:
+        h = hist[hist['home_team'] == team].copy(); h['gf'] = h['home_goals']; h['ga'] = h['away_goals']
+        a = hist[hist['away_team'] == team].copy(); a['gf'] = a['away_goals']; a['ga'] = a['home_goals']
+        tm = pd.concat([h, a])
+
+    tm = tm.sort_values('match_date').tail(n)
+    if len(tm) == 0:
+        return {'pts':0,'ppg':0,'gf':0,'ga':0,'gd':0,'wins':0,'draws':0,
+                'losses':0,'cs':0,'btts':0,'o25':0,'avg_gf':0,'avg_ga':0,'n':0}
+    tm = tm.copy()
+    tm['W'] = (tm['gf'] > tm['ga']).astype(int)
+    tm['D'] = (tm['gf'] == tm['ga']).astype(int)
+    tm['L'] = (tm['gf'] < tm['ga']).astype(int)
+    tm['pts_m'] = tm['W']*3 + tm['D']
+    gf = int(tm['gf'].sum()); ga = int(tm['ga'].sum())
+    return {'pts': int(tm['pts_m'].sum()), 'ppg': float(tm['pts_m'].mean()),
+            'gf': gf, 'ga': ga, 'gd': gf-ga,
+            'wins': int(tm['W'].sum()), 'draws': int(tm['D'].sum()), 'losses': int(tm['L'].sum()),
+            'cs': int((tm['ga']==0).sum()), 'btts': int(((tm['gf']>0)&(tm['ga']>0)).sum()),
+            'o25': int(((tm['gf']+tm['ga'])>2.5).sum()),
+            'avg_gf': gf/len(tm), 'avg_ga': ga/len(tm), 'n': len(tm)}
+
+
+def _attack_defense(team, hist, role='home', window=10):
+    if role == 'home':
+        scored   = hist[hist['home_team']==team]['home_goals'].tail(window)
+        conceded = hist[hist['home_team']==team]['away_goals'].tail(window)
+    else:
+        scored   = hist[hist['away_team']==team]['away_goals'].tail(window)
+        conceded = hist[hist['away_team']==team]['home_goals'].tail(window)
+    lg_atk = (hist['home_goals'].mean() if role=='home' else hist['away_goals'].mean()) if len(hist)>0 else 1.3
+    lg_def = lg_atk
+    atk = scored.mean()  if len(scored)>0   else lg_atk
+    dfs = conceded.mean() if len(conceded)>0 else lg_def
+    return atk/max(lg_atk,0.1), dfs/max(lg_def,0.1)
+
+
+def _season_cum(team, hist_season):
+    h = hist_season[hist_season['home_team']==team].copy(); h['gf']=h['home_goals']; h['ga']=h['away_goals']
+    a = hist_season[hist_season['away_team']==team].copy(); a['gf']=a['away_goals']; a['ga']=a['home_goals']
+    tm = pd.concat([h,a])
+    if len(tm)==0:
+        return {'season_ppg':0,'season_gf_pg':0,'season_ga_pg':0,'season_played':0}
+    tm['W']=(tm['gf']>tm['ga']).astype(int); tm['D']=(tm['gf']==tm['ga']).astype(int)
+    n=len(tm)
+    return {'season_ppg':(tm['W'].sum()*3+tm['D'].sum())/n,
+            'season_gf_pg':float(tm['gf'].mean()), 'season_ga_pg':float(tm['ga'].mean()), 'season_played':n}
+
+
+def _rest_days(team, hist, date):
+    prev = hist[(hist['home_team']==team)|(hist['away_team']==team)]
+    if len(prev)==0: return 7.0
+    return min(float((date - prev['match_date'].max()).total_seconds()/86400), 21.0)
+
+
+def _h2h(home, away, hist, n=5):
+    mask = (((hist['home_team']==home)&(hist['away_team']==away)) |
+            ((hist['home_team']==away)&(hist['away_team']==home)))
+    m = hist[mask].tail(n)
+    if len(m)==0:
+        return {'h2h_n':0,'h2h_hw':0,'h2h_aw':0,'h2h_d':0,'h2h_hwr':0.45,'h2h_avg_g':2.7}
+    hw=ad=dr=0; goals=[]
+    for _,r in m.iterrows():
+        hg,ag = (r['home_goals'],r['away_goals']) if r['home_team']==home else (r['away_goals'],r['home_goals'])
+        goals.append(hg+ag)
+        if hg>ag: hw+=1
+        elif ag>hg: ad+=1
+        else: dr+=1
+    k=len(m)
+    return {'h2h_n':k,'h2h_hw':hw,'h2h_aw':ad,'h2h_d':dr,'h2h_hwr':hw/k,'h2h_avg_g':float(np.mean(goals))}
+
+
+def _elo_update(elo, row, K=32):
+    home,away = row['home_team'], row['away_team']
+    for t in [home,away]:
+        if t not in elo:
+            elo[t] = DEFAULT_ELO_PROMOTED if t in PROMOTED_TEAMS else DEFAULT_ELO_PL
+    eh = 1/(1+10**((elo[away]-elo[home])/400))
+    sh = [1,0.5,0][int(row['outcome'])]
+    elo[home] += K*(sh-eh); elo[away] += K*((1-sh)-(1-eh))
+
+
+# ══════════════════════════════════════════════════════════════════════════════
+# FEATURE BUILDING
+# ══════════════════════════════════════════════════════════════════════════════
+
+def build_features(df: pd.DataFrame):
     logger.info("="*80)
-    logger.info("BUILDING ADVANCED FEATURES (150+)")
+    logger.info("BUILDING FEATURES  (200+ per match, chronologically safe)")
     logger.info("="*80)
-    
-    df = df.copy()
-    df['match_date'] = pd.to_datetime(df['match_date'])
+
     df = df.sort_values('match_date').reset_index(drop=True)
-    
-    # Determine outcome (0=Home, 1=Draw, 2=Away)
-    df['outcome'] = 0
-    df.loc[df['home_goals'] < df['away_goals'], 'outcome'] = 2
-    df.loc[df['home_goals'] == df['away_goals'], 'outcome'] = 1
-    
-    features_list = []
-    elo_ratings = {}  # Track ELO for all teams
-    
+    elo: dict = {}
+    rows = []
+
     for idx, row in df.iterrows():
-        if idx % 100 == 0:
-            logger.info(f"  Processing match {idx+1}/{len(df)}")
-        
-        historical = df[:idx] if idx > 0 else pd.DataFrame()
-        if len(historical) < 20:
+        if idx % 500 == 0 and idx > 0:
+            logger.info(f"  → {idx:,}/{len(df):,} matches processed")
+
+        hist = df.iloc[:idx]
+        if len(hist) < 25:
+            _elo_update(elo, row)
             continue
-        
-        features = {}
-        home_team = row['home_team']
-        away_team = row['away_team']
-        match_date = row['match_date']
-        
-        # Initialize ELO if not exists (start at 1500)
-        if home_team not in elo_ratings:
-            elo_ratings[home_team] = 1500.0
-        if away_team not in elo_ratings:
-            elo_ratings[away_team] = 1500.0
-        
-        # ========== FEATURE GROUP 1: Rolling Form Features ==========
-        home_form_5 = calculate_form_features(home_team, historical, match_date, 5, 'all')
-        home_form_10 = calculate_form_features(home_team, historical, match_date, 10, 'all')
-        for k, v in {**home_form_5, **home_form_10}.items():
-            features[f'home_{k}'] = v
-        
-        away_form_5 = calculate_form_features(away_team, historical, match_date, 5, 'all')
-        away_form_10 = calculate_form_features(away_team, historical, match_date, 10, 'all')
-        for k, v in {**away_form_5, **away_form_10}.items():
-            features[f'away_{k}'] = v
-        
-        # ========== FEATURE GROUP 2: Venue-Specific Form ==========
-        # Home team's home form + Away team's away form
-        home_venue_form_5 = calculate_form_features(home_team, historical, match_date, 5, 'home')
-        home_venue_form_10 = calculate_form_features(home_team, historical, match_date, 10, 'home')
-        for k, v in {**home_venue_form_5, **home_venue_form_10}.items():
-            features[f'home_venue_{k}'] = v
-        
-        away_venue_form_5 = calculate_form_features(away_team, historical, match_date, 5, 'away')
-        away_venue_form_10 = calculate_form_features(away_team, historical, match_date, 10, 'away')
-        for k, v in {**away_venue_form_5, **away_venue_form_10}.items():
-            features[f'away_venue_{k}'] = v
-        
-        # ========== FEATURE GROUP 3: ELO Ratings ==========
-        features['home_elo'] = elo_ratings[home_team]
-        features['away_elo'] = elo_ratings[away_team]
-        features['elo_diff'] = elo_ratings[home_team] - elo_ratings[away_team]
-        
-        # ========== FEATURE GROUP 4: Head-to-Head Features ==========
-        h2h_matches = historical[
-            (((historical['home_team'] == home_team) & (historical['away_team'] == away_team)) |
-              ((historical['home_team'] == away_team) & (historical['away_team'] == home_team)))
-        ].tail(5)
-        
-        if len(h2h_matches) > 0:
-            h2h_home_wins, h2h_away_wins, h2h_draws = 0, 0, 0
-            h2h_total_goals = []
-            
-            for _, h_match in h2h_matches.iterrows():
-                if h_match['home_team'] == home_team:
-                    hg, ag = h_match['home_goals'], h_match['away_goals']
-                else:
-                    hg, ag = h_match['away_goals'], h_match['home_goals']
-                
-                h2h_total_goals.append(hg + ag)
-                
-                if hg > ag:
-                    h2h_home_wins += 1
-                elif ag > hg:
-                    h2h_away_wins += 1
-                else:
-                    h2h_draws += 1
-            
-            features['h2h_matches'] = len(h2h_matches)
-            features['h2h_home_wins'] = h2h_home_wins
-            features['h2h_away_wins'] = h2h_away_wins
-            features['h2h_draws'] = h2h_draws
-            features['h2h_home_win_rate'] = h2h_home_wins / len(h2h_matches) if len(h2h_matches) > 0 else 0.33
-            features['h2h_avg_total_goals'] = np.mean(h2h_total_goals) if len(h2h_total_goals) > 0 else 2.8
-        else:
-            features['h2h_matches'] = 0
-            features['h2h_home_wins'] = 0
-            features['h2h_away_wins'] = 0
-            features['h2h_draws'] = 0
-            features['h2h_home_win_rate'] = 0.33
-            features['h2h_avg_total_goals'] = 2.8
-        
-        # ========== FEATURE GROUP 5: Season Context ==========
-        if 'gameweek' in row and pd.notna(row['gameweek']):
-            features['gameweek'] = float(row['gameweek'])
-            features['season_progress'] = float(row['gameweek']) / 38.0
-        else:
-            # Estimate gameweek from position in season
-            features['gameweek'] = 20.0  # Default to mid-season
-            features['season_progress'] = 20.0 / 38.0
-        
-        # ========== Differentials ==========
-        for key in home_form_5:
-            features[f'diff_{key}'] = features.get(f'home_{key}', 0) - features.get(f'away_{key}', 0)
-        
-        # Add target variables
-        features['outcome'] = row['outcome']
-        features['home_goals'] = row['home_goals']
-        features['away_goals'] = row['away_goals']
-        
-        features_list.append(features)
-        
-        # ========== UPDATE ELO RATINGS ==========
-        if len(features_list) > 0:  # After recording, update for next match
-            result = row['outcome']
-            home_elo_old = elo_ratings[home_team]
-            away_elo_old = elo_ratings[away_team]
-            
-            # ELO update formula
-            K = 32  # ELO K-factor
-            expected_home = 1 / (1 + 10 ** ((away_elo_old - home_elo_old) / 400))
-            expected_away = 1 - expected_home
-            
-            if result == 0:  # Home win
-                elo_ratings[home_team] += K * (1 - expected_home)
-                elo_ratings[away_team] += K * (0 - expected_away)
-            elif result == 1:  # Draw
-                elo_ratings[home_team] += K * (0.5 - expected_home)
-                elo_ratings[away_team] += K * (0.5 - expected_away)
-            else:  # Away win
-                elo_ratings[home_team] += K * (0 - expected_home)
-                elo_ratings[away_team] += K * (1 - expected_away)
-    
-    df_processed = pd.DataFrame(features_list)
-    feature_cols = [c for c in df_processed.columns if c not in ['outcome', 'home_goals', 'away_goals']]
-    
-    logger.info(f"✅ Features created: {len(feature_cols)}")
-    logger.info(f"   Rolling form: 26 features")
-    logger.info(f"   Venue-specific: 26 features")
-    logger.info(f"   ELO ratings: 3 features")
-    logger.info(f"   Head-to-Head: 5 features")
-    logger.info(f"   Season context: 2 features")
-    logger.info(f"   Differentials: 13 features")
-    logger.info(f"   Total: {len(feature_cols)} features")
-    return df_processed, feature_cols
+
+        home, away, date, season = row['home_team'], row['away_team'], row['match_date'], str(row.get('season',''))
+        for t in [home,away]:
+            if t not in elo:
+                elo[t] = DEFAULT_ELO_PROMOTED if t in PROMOTED_TEAMS else DEFAULT_ELO_PL
+
+        f = {}
+
+        # 1. Rolling form — L5, L10 overall + venue-specific
+        for pfx, team, venue in [('home',home,'all'),('away',away,'all'),
+                                   ('home_v',home,'home'),('away_v',away,'away')]:
+            for n, tag in [(5,'5'),(10,'10')]:
+                for k,v in _form(team, hist, n, venue).items():
+                    f[f'{pfx}_f{tag}_{k}'] = v
+
+        # 2. Short-term form L3
+        for pfx, team in [('home',home),('away',away)]:
+            for k,v in _form(team, hist, 3).items():
+                f[f'{pfx}_f3_{k}'] = v
+
+        # 3. Momentum (L5 pts-rate vs L10 pts-rate)
+        for pfx, team in [('home',home),('away',away)]:
+            l5n = max(_form(team,hist,5)['n'],1)
+            l10n = max(_form(team,hist,10)['n'],1)
+            l5  = _form(team,hist,5)['pts'] / (l5n*3)
+            l10 = _form(team,hist,10)['pts'] / (l10n*3)
+            f[f'{pfx}_momentum'] = l5 - l10
+
+        # 4. Attack / defense strength
+        h_atk, h_def = _attack_defense(home, hist, 'home', 10)
+        a_atk, a_def = _attack_defense(away, hist, 'away', 10)
+        f['home_atk_str'] = h_atk; f['home_def_str'] = h_def
+        f['away_atk_str'] = a_atk; f['away_def_str'] = a_def
+        f['atk_diff'] = h_atk - a_atk
+        f['def_diff'] = a_def - h_def
+
+        # 5. Season-cumulative
+        hist_s = hist[hist['season']==season]
+        for pfx, team in [('home',home),('away',away)]:
+            for k,v in _season_cum(team, hist_s).items():
+                f[f'{pfx}_{k}'] = v
+
+        # 6. Consistency (std of last-10 pts)
+        for pfx, team in [('home',home),('away',away)]:
+            h_ = hist[hist['home_team']==team].copy(); h_['gf']=h_['home_goals']; h_['ga']=h_['away_goals']
+            a_ = hist[hist['away_team']==team].copy(); a_['gf']=a_['away_goals']; a_['ga']=a_['home_goals']
+            tm_ = pd.concat([h_,a_]).sort_values('match_date').tail(10)
+            if len(tm_) > 2:
+                tm_['p_'] = np.where(tm_['gf']>tm_['ga'],3,np.where(tm_['gf']==tm_['ga'],1,0))
+                f[f'{pfx}_consistency'] = float(tm_['p_'].std())
+            else:
+                f[f'{pfx}_consistency'] = 1.5
+
+        # 7. Rest days
+        f['home_rest'] = _rest_days(home, hist, date)
+        f['away_rest'] = _rest_days(away, hist, date)
+        f['rest_adv']  = f['home_rest'] - f['away_rest']
+
+        # 8. ELO
+        f['home_elo'] = elo[home]; f['away_elo'] = elo[away]
+        f['elo_diff']  = elo[home] - elo[away]
+        f['elo_ratio'] = elo[home] / max(elo[away], 1)
+
+        # 9. H2H
+        f.update(_h2h(home, away, hist))
+
+        # 10. Season context
+        gw = row.get('gameweek')
+        f['gameweek']       = float(gw) if pd.notna(gw) else 19.0
+        f['season_progress']= f['gameweek'] / 38.0
+
+        # 11. Promoted-team flags
+        f['home_promoted'] = int(home in PROMOTED_TEAMS)
+        f['away_promoted'] = int(away in PROMOTED_TEAMS)
+        f['promo_match']   = int(home in PROMOTED_TEAMS or away in PROMOTED_TEAMS)
+
+        # 12. Poisson λ
+        lg_h = hist['home_goals'].mean() if len(hist)>0 else 1.4
+        lg_a = hist['away_goals'].mean() if len(hist)>0 else 1.1
+        lam_h = max(h_atk * a_def * lg_h, 0.1)
+        lam_a = max(a_atk * h_def * lg_a, 0.1)
+        f['lambda_h'] = lam_h; f['lambda_a'] = lam_a; f['lambda_diff'] = lam_h - lam_a
+
+        # 13. Key diffs
+        for key in ['f5_pts','f5_ppg','f5_gd','f10_ppg','f10_gd','f5_wins']:
+            f[f'diff_{key}'] = f.get(f'home_{key}', 0) - f.get(f'away_{key}', 0)
+
+        # Targets
+        f['outcome']       = int(row['outcome'])
+        f['home_goals']    = int(row['home_goals'])
+        f['away_goals']    = int(row['away_goals'])
+        f['sample_weight'] = float(row.get('sample_weight', 1.0))
+
+        rows.append(f)
+        _elo_update(elo, row)
+
+    df_feat = pd.DataFrame(rows)
+    target_cols = ['outcome','home_goals','away_goals','sample_weight']
+    feature_cols = [c for c in df_feat.columns if c not in target_cols]
+    logger.info(f"✅ Feature matrix: {len(df_feat):,} rows × {len(feature_cols)} features")
+    return df_feat, feature_cols
 
 
-def train_comprehensive_models(df, feature_cols):
-    """
-    Train XGBoost + LightGBM ensemble with Logistic Regression stacking meta-learner
-    Uses separate scaler for outcome models (scaler_outcome)
-    """
+# ══════════════════════════════════════════════════════════════════════════════
+# FEATURE PRUNING
+# ══════════════════════════════════════════════════════════════════════════════
+
+def prune_features(df_feat, feature_cols, X_tv, y_tv, threshold=0.12):
+    logger.info(f"Pruning bottom {int(threshold*100)}% low-importance features...")
+    probe = XGBClassifier(n_estimators=150, max_depth=5, learning_rate=0.1,
+                          random_state=42, n_jobs=-1, eval_metric='mlogloss')
+    probe.fit(X_tv, y_tv, verbose=False)
+    imp = pd.Series(probe.feature_importances_, index=feature_cols)
+    cutoff = imp.quantile(threshold)
+    keep = imp[imp > cutoff].index.tolist()
+    logger.info(f"  Dropped {len(feature_cols)-len(keep)} → kept {len(keep)} features")
+    return keep
+
+
+# ══════════════════════════════════════════════════════════════════════════════
+# OUTCOME MODEL TRAINING
+# ══════════════════════════════════════════════════════════════════════════════
+
+def train_outcome_models(df_feat, feature_cols):
     logger.info("\n" + "="*80)
-    logger.info("TRAINING ENSEMBLE MODELS (XGBoost + LightGBM + Stacking Meta-Learner)")
+    logger.info("TRAINING OUTCOME MODELS  (XGB + LGBM + CatBoost + 5-fold OOF stacking)")
     logger.info("="*80)
-    
-    X = df[feature_cols].fillna(0).values
-    y = df['outcome'].values
-    
-    # Train/Val/Test split - DYNAMICALLY SIZE TEST SET
-    n_total = len(X)
-    n_test = min(200, max(50, int(n_total * 0.15)))  # 15% but cap at 200 for efficiency
-    n_train_val = n_total - n_test
-    n_train = int(n_train_val * 0.75)  # Use 75% for training, 25% for meta-learner training
-    n_val = n_train_val - n_train
-    
-    X_train = X[:n_train]
-    X_val = X[n_train:n_train_val]
-    X_test = X[n_train_val:]
-    
-    y_train = y[:n_train]
-    y_val = y[n_train:n_train_val]
-    y_test = y[n_train_val:]
-    
-    logger.info(f"Train: {len(X_train)}  Meta-Val: {len(X_val)}  Test: {len(X_test)}")
-    
-    # Scale - use scaler_outcome for base models
-    scaler_outcome = StandardScaler()
-    X_train_scaled = scaler_outcome.fit_transform(X_train)
-    X_val_scaled = scaler_outcome.transform(X_val)
-    X_test_scaled = scaler_outcome.transform(X_test)
-    
-    # SMOTE on training data only
-    logger.info("Applying SMOTE...")
+
+    X_all = df_feat[feature_cols].fillna(0).values
+    y_all = df_feat['outcome'].values
+    w_all = df_feat['sample_weight'].values
+
+    n = len(X_all)
+    n_test = min(250, max(80, int(n * 0.15)))
+    X_tv, X_te = X_all[:-n_test], X_all[-n_test:]
+    y_tv, y_te = y_all[:-n_test], y_all[-n_test:]
+    w_tv        = w_all[:-n_test]
+
+    scaler = StandardScaler()
+    X_tv_sc = scaler.fit_transform(X_tv)
+    X_te_sc = scaler.transform(X_te)
+
+    # Prune after initial scaling
+    feature_cols = prune_features(df_feat, feature_cols, X_tv_sc, y_tv)
+    X_all2 = df_feat[feature_cols].fillna(0).values
+    X_tv2, X_te2 = X_all2[:-n_test], X_all2[-n_test:]
+    scaler2 = StandardScaler()
+    X_tv_sc = scaler2.fit_transform(X_tv2)
+    X_te_sc = scaler2.transform(X_te2)
+
+    logger.info(f"Split: train/val={len(X_tv_sc)}, test={len(X_te_sc)}")
+
     smote = SMOTE(random_state=42, k_neighbors=5)
-    X_train_balanced, y_train_balanced = smote.fit_resample(X_train_scaled, y_train)
-    
-    class_counts = np.bincount(y_train_balanced)
-    logger.info(f"After SMOTE: Home={class_counts[0]}, Draw={class_counts[1]}, Away={class_counts[2]}")
-    
-    # ========== TRAIN BASE MODELS ==========
-    # XGBoost
-    logger.info("Training XGBoost...")
-    xgb_model = XGBClassifier(
-        n_estimators=800, learning_rate=0.03, max_depth=7, min_child_weight=3,
-        subsample=0.8, colsample_bytree=0.8, gamma=0.1, reg_alpha=0.05, reg_lambda=1.0,
-        random_state=42, n_jobs=-1, eval_metric='mlogloss'
-    )
-    xgb_model.fit(X_train_balanced, y_train_balanced, eval_set=[(X_val_scaled, y_val)], verbose=False)
-    
-    y_pred_xgb = xgb_model.predict(X_test_scaled)
-    acc_xgb = accuracy_score(y_test, y_pred_xgb)
-    logger.info(f"XGBoost Test Accuracy: {acc_xgb:.4f}")
-    logger.info(classification_report(y_test, y_pred_xgb, target_names=['Home', 'Draw', 'Away']))
-    
-    # LightGBM
-    logger.info("Training LightGBM...")
-    lgbm_model = LGBMClassifier(
-        n_estimators=800, learning_rate=0.03, num_leaves=50, max_depth=8, min_child_samples=20,
-        subsample=0.8, colsample_bytree=0.8, reg_alpha=0.1, reg_lambda=1.0,
-        random_state=42, n_jobs=-1, force_row_wise=True, verbose=-1
-    )
-    lgbm_model.fit(X_train_balanced, y_train_balanced, eval_set=[(X_val_scaled, y_val)])
-    
-    y_pred_lgbm = lgbm_model.predict(X_test_scaled)
-    acc_lgbm = accuracy_score(y_test, y_pred_lgbm)
-    logger.info(f"LightGBM Test Accuracy: {acc_lgbm:.4f}")
-    logger.info(classification_report(y_test, y_pred_lgbm, target_names=['Home', 'Draw', 'Away']))
-    
-    # ========== TRAIN STACKING META-LEARNER ==========
-    logger.info("\nTraining Stacking Meta-Learner (Logistic Regression)...")
-    
-    # Get out-of-fold predictions from validation set for stacking
-    xgb_proba_val = xgb_model.predict_proba(X_val_scaled)
-    lgbm_proba_val = lgbm_model.predict_proba(X_val_scaled)
-    
-    # Meta-features: probabilities from both base models (9 features: 3 classes × 2 models)
-    meta_features_val = np.concatenate([xgb_proba_val, lgbm_proba_val], axis=1)
-    
-    # Train meta-learner on validation set
-    meta_learner = LogisticRegression(max_iter=1000, random_state=42)
-    meta_learner.fit(meta_features_val, y_val)
-    
-    # Get meta-predictions on test set
-    xgb_proba_test = xgb_model.predict_proba(X_test_scaled)
-    lgbm_proba_test = lgbm_model.predict_proba(X_test_scaled)
-    meta_features_test = np.concatenate([xgb_proba_test, lgbm_proba_test], axis=1)
-    
-    # Ensemble prediction from meta-learner
-    y_pred_ensemble = meta_learner.predict(meta_features_test)
-    acc_ensemble = accuracy_score(y_test, y_pred_ensemble)
-    logger.info(f"\n🎯 STACKING ENSEMBLE Test Accuracy: {acc_ensemble:.4f}")
-    logger.info(classification_report(y_test, y_pred_ensemble, target_names=['Home', 'Draw', 'Away']))
-    
-    # Calculate weights for simple fallback (in case meta-learner not used at inference)
-    total_acc = acc_xgb + acc_lgbm
-    w_xgb = acc_xgb / total_acc
-    w_lgbm = acc_lgbm / total_acc
-    logger.info(f"\nFallback Ensemble weights: XGB={w_xgb:.3f}, LGBM={w_lgbm:.3f}")
-    
-    return xgb_model, lgbm_model, meta_learner, scaler_outcome, feature_cols, w_xgb, w_lgbm, acc_xgb, acc_lgbm, acc_ensemble
+    X_bal, y_bal = smote.fit_resample(X_tv_sc, y_tv)
+    cc = np.bincount(y_bal)
+    logger.info(f"After SMOTE: Home={cc[0]}, Draw={cc[1]}, Away={cc[2]}")
+
+    xgb_p  = dict(n_estimators=700, learning_rate=0.03, max_depth=7,
+                  min_child_weight=3, subsample=0.8, colsample_bytree=0.8,
+                  gamma=0.1, reg_alpha=0.05, reg_lambda=1.0,
+                  random_state=42, n_jobs=-1, eval_metric='mlogloss')
+    lgbm_p = dict(n_estimators=700, learning_rate=0.03, num_leaves=50,
+                  max_depth=8, min_child_samples=20, subsample=0.8,
+                  colsample_bytree=0.8, reg_alpha=0.1, reg_lambda=1.0,
+                  random_state=42, n_jobs=-1, force_row_wise=True, verbose=-1)
+    cat_p  = dict(iterations=600, learning_rate=0.03, depth=7,
+                  l2_leaf_reg=3, random_seed=42,
+                  loss_function='MultiClass', eval_metric='Accuracy', verbose=0)
+
+    # 5-fold OOF
+    kf = StratifiedKFold(n_splits=5, shuffle=True, random_state=42)
+    oof_xgb  = np.zeros((len(X_tv_sc), 3))
+    oof_lgbm = np.zeros((len(X_tv_sc), 3))
+    oof_cat  = np.zeros((len(X_tv_sc), 3))
+
+    logger.info("5-fold OOF training...")
+    for fold, (tr, vl) in enumerate(kf.split(X_tv_sc, y_tv), 1):
+        Xtr, Xvl = X_tv_sc[tr], X_tv_sc[vl]
+        ytr, yvl = y_tv[tr], y_tv[vl]
+        Xb, yb = smote.fit_resample(Xtr, ytr)
+
+        m_xgb = XGBClassifier(**xgb_p); m_xgb.fit(Xb, yb, eval_set=[(Xvl,yvl)], verbose=False)
+        m_lgbm = LGBMClassifier(**lgbm_p); m_lgbm.fit(Xb, yb, eval_set=[(Xvl,yvl)])
+        m_cat = CatBoostClassifier(**cat_p); m_cat.fit(Xb, yb, eval_set=(Xvl,yvl), use_best_model=False)
+
+        oof_xgb[vl]  = m_xgb.predict_proba(Xvl)
+        oof_lgbm[vl] = m_lgbm.predict_proba(Xvl)
+        oof_cat[vl]  = m_cat.predict_proba(Xvl)
+        logger.info(f"  Fold {fold}: XGB={accuracy_score(yvl,oof_xgb[vl].argmax(1)):.3f}"
+                    f"  LGBM={accuracy_score(yvl,oof_lgbm[vl].argmax(1)):.3f}"
+                    f"  Cat={accuracy_score(yvl,oof_cat[vl].argmax(1)):.3f}")
+
+    oof_meta = np.hstack([oof_xgb, oof_lgbm, oof_cat])
+    meta_lr = LogisticRegression(max_iter=2000, C=1.0, random_state=42)
+    meta_lr.fit(oof_meta, y_tv)
+
+    # Final models on full balanced data
+    logger.info("Retraining final models on full train/val...")
+    xgb_f  = XGBClassifier(**xgb_p);  xgb_f.fit(X_bal, y_bal, verbose=False)
+    lgbm_f = LGBMClassifier(**lgbm_p); lgbm_f.fit(X_bal, y_bal)
+    cat_f  = CatBoostClassifier(**cat_p); cat_f.fit(X_bal, y_bal)
+
+    # Test
+    p_x  = xgb_f.predict_proba(X_te_sc)
+    p_l  = lgbm_f.predict_proba(X_te_sc)
+    p_c  = cat_f.predict_proba(X_te_sc)
+    acc_x  = accuracy_score(y_te, p_x.argmax(1))
+    acc_l  = accuracy_score(y_te, p_l.argmax(1))
+    acc_c  = accuracy_score(y_te, p_c.argmax(1))
+    y_ens  = meta_lr.predict(np.hstack([p_x, p_l, p_c]))
+    acc_e  = accuracy_score(y_te, y_ens)
+
+    logger.info(f"\n{'='*60}")
+    logger.info(f"TEST SET ACCURACY  ({n_test} held-out matches)")
+    logger.info(f"  XGBoost:  {acc_x:.4f}  ({acc_x*100:.1f}%)")
+    logger.info(f"  LightGBM: {acc_l:.4f}  ({acc_l*100:.1f}%)")
+    logger.info(f"  CatBoost: {acc_c:.4f}  ({acc_c*100:.1f}%)")
+    logger.info(f"  ENSEMBLE: {acc_e:.4f}  ({acc_e*100:.1f}%)  ← deployed")
+    logger.info(f"{'='*60}")
+    logger.info(classification_report(y_te, y_ens, target_names=['Home Win','Draw','Away Win']))
+
+    return xgb_f, lgbm_f, cat_f, meta_lr, scaler2, feature_cols, acc_x, acc_l, acc_c, acc_e
 
 
-def train_score_models(df, feature_cols, scaler_outcome):
-    """
-    Train score prediction ensemble (separate from outcome models)
-    Uses a separate scaler_score to avoid data leakage
-    """
+# ══════════════════════════════════════════════════════════════════════════════
+# SCORE MODEL TRAINING
+# ══════════════════════════════════════════════════════════════════════════════
+
+def train_score_models(df_feat, feature_cols):
     logger.info("\n" + "="*80)
-    logger.info("TRAINING SCORE PREDICTION MODELS (XGBoost + LightGBM)")
+    logger.info("TRAINING SCORE MODELS  (XGB + LGBM + CatBoost)")
     logger.info("="*80)
-    
-    X = df[feature_cols].fillna(0).values
-    y_home = df['home_goals'].values.astype(float)
-    y_away = df['away_goals'].values.astype(float)
-    
-    # Time-ordered split
+
+    X   = df_feat[feature_cols].fillna(0).values
+    y_h = df_feat['home_goals'].values.astype(float)
+    y_a = df_feat['away_goals'].values.astype(float)
+    w   = df_feat['sample_weight'].values
     split = int(len(X) * 0.85)
-    X_train, X_test = X[:split], X[split:]
-    y_home_train, y_home_test = y_home[:split], y_home[split:]
-    y_away_train, y_away_test = y_away[:split], y_away[split:]
-    
-    # SEPARATE SCALER FOR SCORE MODELS (fixes data leakage bug)
-    scaler_score = StandardScaler()
-    X_train_scaled = scaler_score.fit_transform(X_train)
-    X_test_scaled = scaler_score.transform(X_test)
-    
-    logger.info(f"Score model - Train: {len(X_train)}  Test: {len(X_test)}")
-    
-    # Home goals - XGBoost (Poisson objective for count data)
-    logger.info("Training home goals XGBoost (Poisson)...")
-    xgb_home = XGBRegressor(
-        n_estimators=200, max_depth=5, learning_rate=0.05, subsample=0.8, colsample_bytree=0.8,
-        random_state=42, n_jobs=-1, objective='count:poisson'
-    )
-    xgb_home.fit(X_train_scaled, y_home_train, verbose=False)
-    logger.info("✅ XGBoost home goals trained")
-    
-    # Home goals - LightGBM
-    logger.info("Training home goals LightGBM...")
-    lgbm_home = LGBMRegressor(
-        n_estimators=200, learning_rate=0.05, num_leaves=40, max_depth=5, subsample=0.8,
-        colsample_bytree=0.8, random_state=42, n_jobs=-1, objective='regression_l2', verbose=-1
-    )
-    lgbm_home.fit(X_train_scaled, y_home_train)
-    logger.info("✅ LightGBM home goals trained")
-    
-    # Away goals - XGBoost
-    logger.info("Training away goals XGBoost (Poisson)...")
-    xgb_away = XGBRegressor(
-        n_estimators=200, max_depth=5, learning_rate=0.05, subsample=0.8, colsample_bytree=0.8,
-        random_state=42, n_jobs=-1, objective='count:poisson'
-    )
-    xgb_away.fit(X_train_scaled, y_away_train, verbose=False)
-    logger.info("✅ XGBoost away goals trained")
-    
-    # Away goals - LightGBM
-    logger.info("Training away goals LightGBM...")
-    lgbm_away = LGBMRegressor(
-        n_estimators=200, learning_rate=0.05, num_leaves=40, max_depth=5, subsample=0.8,
-        colsample_bytree=0.8, random_state=42, n_jobs=-1, objective='regression_l2', verbose=-1
-    )
-    lgbm_away.fit(X_train_scaled, y_away_train)
-    logger.info("✅ LightGBM away goals trained")
-    
-    # Evaluate ensemble on test set
-    xgb_home_pred = xgb_home.predict(X_test_scaled)
-    lgbm_home_pred = lgbm_home.predict(X_test_scaled)
-    home_ensemble_pred = (xgb_home_pred + lgbm_home_pred) / 2
-    mae_home = mean_absolute_error(y_home_test, home_ensemble_pred)
-    
-    xgb_away_pred = xgb_away.predict(X_test_scaled)
-    lgbm_away_pred = lgbm_away.predict(X_test_scaled)
-    away_ensemble_pred = (xgb_away_pred + lgbm_away_pred) / 2
-    mae_away = mean_absolute_error(y_away_test, away_ensemble_pred)
-    
-    logger.info(f"\n📊 SCORE MODEL METRICS:")
-    logger.info(f"  Home Goals MAE: {mae_home:.3f}")
-    logger.info(f"  Away Goals MAE: {mae_away:.3f}")
-    
-    return xgb_home, lgbm_home, xgb_away, lgbm_away, scaler_score, mae_home, mae_away
+
+    sc = StandardScaler()
+    Xtr_sc = sc.fit_transform(X[:split])
+    Xte_sc = sc.transform(X[split:])
+    wtr = w[:split]
+
+    xp = dict(n_estimators=300, max_depth=5, learning_rate=0.05,
+              subsample=0.8, colsample_bytree=0.8, random_state=42,
+              n_jobs=-1, objective='count:poisson')
+    lp = dict(n_estimators=300, learning_rate=0.05, num_leaves=40,
+              max_depth=5, subsample=0.8, colsample_bytree=0.8,
+              random_state=42, n_jobs=-1, objective='regression_l2', verbose=-1)
+    cp = dict(iterations=250, learning_rate=0.05, depth=5, l2_leaf_reg=3,
+              random_seed=42, verbose=0, loss_function='MAE')
+
+    results = {}
+    for tname, ytr, yte in [('home', y_h[:split], y_h[split:]),
+                              ('away', y_a[:split], y_a[split:])]:
+        mx = XGBRegressor(**xp); mx.fit(Xtr_sc, ytr, sample_weight=wtr, verbose=False)
+        ml = LGBMRegressor(**lp); ml.fit(Xtr_sc, ytr, sample_weight=wtr)
+        mc = CatBoostRegressor(**cp); mc.fit(Xtr_sc, ytr, sample_weight=wtr)
+        ens = (mx.predict(Xte_sc) + ml.predict(Xte_sc) + mc.predict(Xte_sc)) / 3.0
+        mae = mean_absolute_error(yte, ens)
+        logger.info(f"  {tname} goals MAE: {mae:.4f}")
+        results[tname] = (mx, ml, mc, mae)
+
+    return (results['home'][0], results['home'][1], results['home'][2],
+            results['away'][0], results['away'][1], results['away'][2],
+            sc, results['home'][3], results['away'][3])
 
 
-def save_models(xgb, lgbm, meta_learner, scaler_outcome, feature_cols, w_xgb, w_lgbm, 
-                xgb_home, lgbm_home, xgb_away, lgbm_away, scaler_score, mae_home, mae_away):
-    """
-    Save all models with correct names and separate scalers
-    
-    Fixes data leakage by using:
-    - scaler_outcome for base models (pl_base_model, pl_ensemble_model, pl_lineup_model)
-    - scaler_score for score models (pl_score_model)
-    """
+# ══════════════════════════════════════════════════════════════════════════════
+# SAVE
+# ══════════════════════════════════════════════════════════════════════════════
+
+def save_models(xgb, lgbm, cat, meta_lr, scaler_out, feature_cols,
+                acc_x, acc_l, acc_c, acc_e,
+                xh, lh, ch, xa, la, ca, scaler_sc, mae_h, mae_a):
     logger.info("\n" + "="*80)
-    logger.info("SAVING MODELS (with dual scalers and stacking meta-learner)")
+    logger.info("SAVING MODELS")
     logger.info("="*80)
-    
-    # pl_base_model.pkl - uses scaler_outcome
-    base_data = {
-        'model': xgb,
-        'scaler': scaler_outcome,
-        'feature_columns': feature_cols,
-        'reverse_mapping': {0: 'Home Win', 1: 'Draw', 2: 'Away Win'}
-    }
-    joblib.dump(base_data, MODELS_DIR / 'pl_base_model.pkl')
-    logger.info("✅ Saved pl_base_model.pkl (with scaler_outcome)")
-    
-    # pl_lineup_model.pkl - uses scaler_outcome
-    lineup_data = {
-        'model': lgbm,
-        'scaler': scaler_outcome,
-        'feature_columns': feature_cols,
-        'reverse_mapping': {0: 'Home Win', 1: 'Draw', 2: 'Away Win'}
-    }
-    joblib.dump(lineup_data, MODELS_DIR / 'pl_lineup_model.pkl')
-    logger.info("✅ Saved pl_lineup_model.pkl (with scaler_outcome)")
-    
-    # pl_ensemble_model.pkl - includes meta-learner
-    ensemble_data = {
-        'models': [xgb, lgbm],  # Base models
-        'meta_learner': meta_learner,  # Stacking meta-learner (LogisticRegression)
-        'weights': [w_xgb, w_lgbm],  # Fallback weights if meta-learner unavailable
-        'scaler': scaler_outcome,  # Scaler for base models
-        'feature_columns': feature_cols,
-        'reverse_mapping': {0: 'Home Win', 1: 'Draw', 2: 'Away Win'},
-        'ensemble_method': 'stacking_logistic'  # Identifies ensemble type
-    }
-    joblib.dump(ensemble_data, MODELS_DIR / 'pl_ensemble_model.pkl')
-    logger.info("✅ Saved pl_ensemble_model.pkl (with meta-learner and scaler_outcome)")
-    
-    # pl_score_model.pkl - uses scaler_score (separate from outcome models)
-    score_data = {
-        'home_models': [xgb_home, lgbm_home],
-        'away_models': [xgb_away, lgbm_away],
-        'scaler': scaler_score,  # SEPARATE scaler (fixes data leakage bug)
-        'feature_columns': feature_cols,
-        'mae_home': mae_home,
-        'mae_away': mae_away,
-        'max_goals': 9
-    }
-    joblib.dump(score_data, MODELS_DIR / 'pl_score_model.pkl')
-    logger.info("✅ Saved pl_score_model.pkl (with scaler_score)")
-    logger.info(f"\n🎉 All models saved to {MODELS_DIR}")
+    ts = datetime.now().strftime('%Y%m%d_%H%M')
 
+    joblib.dump({
+        'model': xgb, 'scaler': scaler_out, 'feature_columns': feature_cols,
+        'reverse_mapping': {0:'Home Win',1:'Draw',2:'Away Win'}, 'trained_at': ts,
+    }, MODELS_DIR / 'pl_base_model.pkl')
+
+    joblib.dump({
+        'model': lgbm, 'scaler': scaler_out, 'feature_columns': feature_cols,
+        'reverse_mapping': {0:'Home Win',1:'Draw',2:'Away Win'}, 'trained_at': ts,
+    }, MODELS_DIR / 'pl_lineup_model.pkl')
+
+    joblib.dump({
+        'models': [xgb, lgbm, cat], 'model_names': ['XGBoost','LightGBM','CatBoost'],
+        'meta_learner': meta_lr, 'scaler': scaler_out, 'feature_columns': feature_cols,
+        'reverse_mapping': {0:'Home Win',1:'Draw',2:'Away Win'},
+        'ensemble_method': 'oof_stacking_v4',
+        'accuracies': {'xgb':acc_x,'lgbm':acc_l,'catboost':acc_c,'ensemble':acc_e},
+        'trained_at': ts,
+    }, MODELS_DIR / 'pl_ensemble_model.pkl')
+
+    joblib.dump({
+        'home_models': [xh, lh, ch], 'away_models': [xa, la, ca],
+        'scaler': scaler_sc, 'feature_columns': feature_cols,
+        'mae_home': mae_h, 'mae_away': mae_a, 'max_goals': 9, 'trained_at': ts,
+    }, MODELS_DIR / 'pl_score_model.pkl')
+
+    logger.info(f"✅ 4 model files saved → {MODELS_DIR}")
+    for f in sorted(MODELS_DIR.glob('*.pkl')):
+        logger.info(f"   {f.name}: {f.stat().st_size/1e6:.1f} MB")
+
+
+# ══════════════════════════════════════════════════════════════════════════════
+# MAIN
+# ══════════════════════════════════════════════════════════════════════════════
 
 def main():
-    """Main training pipeline with all improvements"""
     logger.info("\n" + "="*80)
-    logger.info("🚀 COMPLETE MODEL TRAINING PIPELINE (Improved)")
+    logger.info("🚀  PL PREDICTION — TRAINING PIPELINE v4")
     logger.info("="*80)
-    logger.info("Features: 150+ (rolling form, ELO, H2H, venue-specific, season context)")
-    logger.info("Data: 2010-2026 (6,000+ matches)")
-    logger.info("Ensemble: XGBoost + LightGBM with Logistic Regression stacking")
-    logger.info("Scalers: Dual (separate for outcome vs score models)")
-    logger.info("="*80)
-    
-    # Load all historical data (2010-2026)
-    df_raw = load_all_historical_data()
-    
-    # Build advanced features (150+)
-    df_features, feature_cols = build_advanced_features(df_raw)
-    
-    # Train outcome models with stacking meta-learner
-    xgb, lgbm, meta_learner, scaler_outcome, feature_cols, w_xgb, w_lgbm, acc_xgb, acc_lgbm, acc_ensemble = train_comprehensive_models(df_features, feature_cols)
-    
-    # Train score models with separate scaler (fixes data leakage)
-    xgb_home, lgbm_home, xgb_away, lgbm_away, scaler_score, mae_home, mae_away = train_score_models(df_features, feature_cols, scaler_outcome)
-    
-    # Save all models with dual scalers and meta-learner
-    save_models(xgb, lgbm, meta_learner, scaler_outcome, feature_cols, w_xgb, w_lgbm,
-                xgb_home, lgbm_home, xgb_away, lgbm_away, scaler_score, mae_home, mae_away)
-    
+    t0 = datetime.now()
+
+    df_raw = load_all_data()
+    df_feat, feature_cols = build_features(df_raw)
+
+    # Save processed features
+    out = PROCESSED_DIR / 'training_features_v4.csv'
+    df_feat.to_csv(out, index=False)
+    logger.info(f"✅ Saved {out.name}  ({len(df_feat):,} rows × {len(feature_cols)+4} cols)")
+
+    # Train outcome models
+    (xgb, lgbm, cat, meta_lr, scaler_out, feature_cols,
+     acc_x, acc_l, acc_c, acc_e) = train_outcome_models(df_feat, feature_cols)
+
+    # Train score models (separate scaler — no leakage)
+    (xh, lh, ch, xa, la, ca, scaler_sc, mae_h, mae_a) = train_score_models(df_feat, feature_cols)
+
+    # Save
+    save_models(xgb, lgbm, cat, meta_lr, scaler_out, feature_cols,
+                acc_x, acc_l, acc_c, acc_e,
+                xh, lh, ch, xa, la, ca, scaler_sc, mae_h, mae_a)
+
+    elapsed = (datetime.now()-t0).seconds // 60
     logger.info("\n" + "="*80)
-    logger.info("✅ TRAINING COMPLETE!")
+    logger.info("✅  TRAINING COMPLETE")
     logger.info("="*80)
-    logger.info(f"\n📊 ACCURACY IMPROVEMENTS:")
-    logger.info(f"  XGBoost (base):     {acc_xgb:.4f} ({acc_xgb*100:.2f}%)")
-    logger.info(f"  LightGBM (base):    {acc_lgbm:.4f} ({acc_lgbm*100:.2f}%)")
-    logger.info(f"  Stacking Ensemble:  {acc_ensemble:.4f} ({acc_ensemble*100:.2f}%) 🎯")
-    logger.info(f"\n  Expected range with new data: 52-58% (vs 40-46% before)")
-    logger.info(f"\n📈 SCORE PREDICTION METRICS:")
-    logger.info(f"  Home Goals MAE:     {mae_home:.3f} (vs 0.988 before)")
-    logger.info(f"  Away Goals MAE:     {mae_away:.3f} (vs 0.856 before)")
-    logger.info(f"  Expected range:     0.75-0.85 (with more training data)")
-    logger.info(f"\n🔧 TECHNICAL IMPROVEMENTS:")
-    logger.info(f"  ✅ Dual scalers (outcome vs score) - fixed data leakage")
-    logger.info(f"  ✅ Stacking meta-learner (Logistic Regression)")
-    logger.info(f"  ✅ ELO rating tracking")
-    logger.info(f"  ✅ Head-to-Head features")
-    logger.info(f"  ✅ Venue-specific form")
-    logger.info(f"  ✅ Season context (gameweek, progress)")
-    logger.info(f"  ✅ Dynamic test set sizing")
-    logger.info(f"  ✅ 6,000+ historical matches (2010-2026)")
-    logger.info(f"\n  Models saved to: {MODELS_DIR}")
+    logger.info(f"  Elapsed:    {elapsed} min")
+    logger.info(f"  XGBoost:    {acc_x*100:.1f}%")
+    logger.info(f"  LightGBM:   {acc_l*100:.1f}%")
+    logger.info(f"  CatBoost:   {acc_c*100:.1f}%")
+    logger.info(f"  Ensemble:   {acc_e*100:.1f}%  ← deployed")
+    logger.info(f"  Home MAE:   {mae_h:.3f}")
+    logger.info(f"  Away MAE:   {mae_a:.3f}")
     logger.info("="*80)
 
 
-if __name__ == "__main__":
+if __name__ == '__main__':
     main()

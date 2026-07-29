@@ -1,5 +1,5 @@
 """
-Enhanced FastAPI Backend for Premier League Predictor 2025-26
+Enhanced FastAPI Backend for Premier League Predictor 2026-27
 Uses enhanced models with gameweek context and live standings
 """
 
@@ -37,11 +37,15 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 # Import football API integration and ensemble predictor
 from backend.football_api import football_api
 from backend.ensemble_predictor import AlignmentEnsemble, format_prediction_with_confidence
-from backend.database import Prediction, Actual, Message, init_db, get_db_session
+from backend.database import (
+    Prediction, Actual, Standing, Message,  # active 2026-27 season tables
+    PLStandingsHistory,                     # historical final standings 2011-26
+    init_db, get_db_session,
+)
 from backend.auth import verify_admin_credentials, verify_api_key, get_current_user
 
 app = FastAPI(
-    title="Premier League Predictor API 2025-26", 
+    title="Premier League Predictor API 2026-27", 
     version="2.0.0",
     docs_url=None,  # Disable default docs
     redoc_url=None  # Disable default redoc
@@ -92,28 +96,28 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-# Premier League 2025-26 Teams
+# Premier League 2026-27 Teams
 CURRENT_SEASON_TEAMS = [
     "Arsenal FC",
     "Aston Villa FC",
     "AFC Bournemouth",
     "Brentford FC",
     "Brighton & Hove Albion FC",
-    "Burnley FC",  # Promoted
     "Chelsea FC",
+    "Coventry City FC",  # Promoted
     "Crystal Palace FC",
     "Everton FC",
     "Fulham FC",
-    "Leeds United FC",  # Promoted
+    "Hull City AFC",  # Promoted
+    "Ipswich Town FC",
+    "Leeds United FC",
     "Liverpool FC",
     "Manchester City FC",
     "Manchester United FC",
     "Newcastle United FC",
     "Nottingham Forest FC",
-    "Sunderland AFC",  # Promoted
+    "Sunderland AFC",
     "Tottenham Hotspur FC",
-    "West Ham United FC",
-    "Wolverhampton Wanderers FC"
 ]
 
 # Load optimized models from latest training
@@ -246,13 +250,9 @@ def calculate_current_standings() -> List[StandingsEntry]:
     """
     Get current standings with priority:
     1. Try football-data.org API (live, most current)
-    2. Fall back to database (pre-fetched standings)
-    3. Calculate from finished matches (fallback)
+    2. Fall back to database — most recently stored gameweek (no API dependency)
+    3. Calculate from finished matches (last resort)
     """
-    from backend.database import Standing, get_db_session
-    
-    current_gw = football_api.get_current_gameweek()
-    
     # ─────────────────────────────────────────────────────────────────────────────
     # STEP 1: Try football-data.org API (LIVE)
     # ─────────────────────────────────────────────────────────────────────────────
@@ -294,21 +294,31 @@ def calculate_current_standings() -> List[StandingsEntry]:
     # STEP 2: Fall back to database standings
     # ─────────────────────────────────────────────────────────────────────────────
     try:
-        print(f"📚 [STANDINGS] Attempting database fallback (GW{current_gw})...")
         db = get_db_session()
-        
-        standings_rows = db.query(Standing).filter(
-            Standing.season == '2025-26',
-            Standing.gameweek == current_gw
-        ).order_by(Standing.position).all()
-        
+        from sqlalchemy import func as sa_func2
+        # Always use the most recently stored gameweek — no dependency on API current_gw
+        latest_gw = (
+            db.query(sa_func2.max(Standing.gameweek))
+            .filter(Standing.season == '2026-27')
+            .scalar()
+        )
+        print(f"📚 [STANDINGS] DB fallback — latest stored GW: {latest_gw}")
+
+        standings_rows = []
+        if latest_gw is not None:
+            standings_rows = (
+                db.query(Standing)
+                .filter(Standing.season == '2026-27', Standing.gameweek == latest_gw)
+                .order_by(Standing.position)
+                .all()
+            )
+
         if standings_rows:
-            print(f"✅ [STANDINGS] Got {len(standings_rows)} teams from database")
+            print(f"✅ [STANDINGS] Got {len(standings_rows)} teams from DB (GW{latest_gw})")
             result = []
             for row in standings_rows:
                 form_raw = row.form or ''
                 form = [x.strip() for x in form_raw.split(',') if x.strip() in {'W', 'D', 'L'}]
-                
                 result.append(StandingsEntry(
                     position=row.position,
                     team=row.team,
@@ -322,12 +332,11 @@ def calculate_current_standings() -> List[StandingsEntry]:
                     points=row.points,
                     form=form[-5:]
                 ))
-            
             db.close()
             return result
-        
+
         db.close()
-        print(f"⚠️ [STANDINGS] No standings found in database for GW{current_gw}")
+        print(f"⚠️ [STANDINGS] No standings stored in DB yet for 2026-27")
     except Exception as e:
         print(f"⚠️ [STANDINGS] Database error: {e}")
     
@@ -336,7 +345,7 @@ def calculate_current_standings() -> List[StandingsEntry]:
     # ─────────────────────────────────────────────────────────────────────────────
     print(f"🔄 [STANDINGS] Calculating from finished matches...")
     try:
-        current_season = matches_df[matches_df['season'] == '2025-26'].copy()
+        current_season = matches_df[matches_df['season'] == '2026-27'].copy()
         
         standings = {}
         
@@ -409,75 +418,6 @@ def calculate_current_standings() -> List[StandingsEntry]:
     
     print(f"❌ [STANDINGS] All methods failed - returning empty standings")
     return []
-    
-    standings = {}
-    
-    for team in CURRENT_SEASON_TEAMS:
-        team_matches = current_season[
-            (current_season['home_team'] == team) | (current_season['away_team'] == team)
-        ].sort_values('match_date')
-        
-        stats = {
-            'team': team,
-            'played': len(team_matches),
-            'won': 0,
-            'drawn': 0,
-            'lost': 0,
-            'goals_for': 0,
-            'goals_against': 0,
-            'points': 0,
-            'form': []
-        }
-        
-        for _, match in team_matches.iterrows():
-            # Use home_goals/away_goals if available, fallback to home_goals/away_goals
-            home_goals = match.get('home_goals') if pd.notna(match.get('home_goals')) else match.get('home_goals', 0)
-            away_goals = match.get('away_goals') if pd.notna(match.get('away_goals')) else match.get('away_goals', 0)
-            
-            # Skip if still NaN
-            if pd.isna(home_goals) or pd.isna(away_goals):
-                continue
-                
-            if match['home_team'] == team:
-                gf, ga = int(home_goals), int(away_goals)
-            else:
-                gf, ga = int(away_goals), int(home_goals)
-            
-            stats['goals_for'] += gf
-            stats['goals_against'] += ga
-            
-            if gf > ga:
-                stats['won'] += 1
-                stats['points'] += 3
-                stats['form'].append('W')
-            elif gf == ga:
-                stats['drawn'] += 1
-                stats['points'] += 1
-                stats['form'].append('D')
-            else:
-                stats['lost'] += 1
-                stats['form'].append('L')
-        
-        stats['goal_difference'] = stats['goals_for'] - stats['goals_against']
-        stats['form'] = stats['form'][-5:]  # Last 5 matches
-        standings[team] = stats
-    
-    # Sort by points, then GD, then GF
-    sorted_standings = sorted(
-        standings.values(),
-        key=lambda x: (x['points'], x['goal_difference'], x['goals_for']),
-        reverse=True
-    )
-    
-    # Add positions
-    result = []
-    for i, entry in enumerate(sorted_standings, 1):
-        result.append(StandingsEntry(
-            position=i,
-            **entry
-        ))
-    
-    return result
 
 
 def fill_missing_score_features(features: dict) -> dict:
@@ -663,7 +603,7 @@ def calculate_team_features(team: str, opponent: str, is_home: bool, gameweek: i
     
 def get_team_form(team: str, up_to_gameweek: int = None) -> List[str]:
     """Get last 5 matches form for a team (W/D/L)"""
-    current_season = matches_df[matches_df['season'] == '2025-26'].copy()
+    current_season = matches_df[matches_df['season'] == '2026-27'].copy()
     
     # Filter matches up to the specified gameweek if provided
     if up_to_gameweek:
@@ -881,7 +821,7 @@ async def root():
         "message": "Bhakundo - Prepare, Predict & Play API",
         "version": "3.0.0",
         "models": "Trained on Reliable datas with three models - Base, Lineup, Score and aligned using ensemble model.",
-        "season": "2025-26",
+        "season": "2026-27",
         "note": "API key required for endpoints. Contact admin for access and visit bishalshrestha.com.np for more."
     }
 
@@ -1022,7 +962,7 @@ async def get_config(user: str = Depends(get_current_user)):
     try:
         return {
             "current_gameweek": football_api.get_current_gameweek(),
-            "season": "2025-26",
+            "season": "2026-27",
             "total_gameweeks": 38
         }
     except Exception as e:
@@ -1132,6 +1072,162 @@ async def get_standings(user: str = Depends(get_current_user)):
         return {"standings": standings, "last_updated": datetime.now().isoformat()}
     except Exception as e:
         raise HTTPException(status_code=500, detail=str(e))
+
+
+@app.get("/standings/seasons")
+async def get_standing_seasons(user: str = Depends(get_current_user)):
+    """
+    Return list of seasons available in pl_standings_history table,
+    sorted newest-first. Each item: {"season": "2020-21", "season_year": 2020, "team_count": 20}
+    """
+    try:
+        db = get_db_session()
+        from sqlalchemy import func
+        rows = (
+            db.query(
+                PLStandingsHistory.season,
+                PLStandingsHistory.season_year,
+                func.count(PLStandingsHistory.id).label("team_count"),
+            )
+            .group_by(PLStandingsHistory.season, PLStandingsHistory.season_year)
+            .order_by(PLStandingsHistory.season_year.desc())
+            .all()
+        )
+        db.close()
+        return {
+            "seasons": [
+                {"season": r.season, "season_year": r.season_year, "team_count": r.team_count}
+                for r in rows
+            ]
+        }
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=str(e))
+
+
+@app.get("/standings/history")
+async def get_historical_standings(
+    season: str,
+    user: str = Depends(get_current_user),
+):
+    """
+    Get final standings for a historical PL season.
+    ?season=2020-21  (format: YYYY-YY)
+    Returns same structure as /standings for frontend compatibility.
+    """
+    try:
+        db = get_db_session()
+        rows = (
+            db.query(PLStandingsHistory)
+            .filter(PLStandingsHistory.season == season)
+            .order_by(PLStandingsHistory.position)
+            .all()
+        )
+        db.close()
+
+        if not rows:
+            raise HTTPException(
+                status_code=404,
+                detail=f"No standings found for season '{season}'. "
+                       "Run /admin/populate-standings-history to fetch data."
+            )
+
+        standings = [
+            {
+                "position":        r.position,
+                "team":            r.team,
+                "played":          r.played,
+                "won":             r.won,
+                "drawn":           r.drawn,
+                "lost":            r.lost,
+                "goals_for":       r.goals_for,
+                "goals_against":   r.goals_against,
+                "goal_difference": r.goal_difference,
+                "points":          r.points,
+                "form":            [],   # historical — no live form
+            }
+            for r in rows
+        ]
+        return {
+            "season":       season,
+            "standings":    standings,
+            "last_updated": rows[0].fetched_at.isoformat() if rows else None,
+        }
+    except HTTPException:
+        raise
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=str(e))
+
+
+@app.post("/admin/populate-standings-history")
+async def populate_standings_history(
+    background_tasks: BackgroundTasks,
+    seasons: Optional[List[int]] = None,
+    user: str = Depends(get_current_user),
+):
+    """
+    Admin: Fetch and store historical PL standings from football-data.org.
+    Defaults to all seasons 2011-2025 (i.e. 2011-12 through 2025-26).
+    Optionally pass {"seasons": [2020, 2021, 2022]} to refresh specific years.
+    Rate-limited: 6 s delay between API calls (free tier = 10 req/min).
+    """
+    target_years = seasons or list(range(2011, 2026))
+
+    async def _do_populate(years: List[int]):
+        import asyncio
+        db = get_db_session()
+        fetched = 0
+        skipped = 0
+        errors = 0
+        for yr in years:
+            season_label = f"{yr}-{str(yr + 1)[-2:]}"
+            try:
+                table = football_api.get_standings_for_season(yr)
+                if not table:
+                    print(f"  ⚠ No data for {season_label}")
+                    skipped += 1
+                    await asyncio.sleep(6)
+                    continue
+
+                # Upsert: delete existing rows for the season, then bulk-insert
+                db.query(PLStandingsHistory).filter(
+                    PLStandingsHistory.season == season_label
+                ).delete()
+
+                for row in table:
+                    db.add(PLStandingsHistory(
+                        season=season_label,
+                        season_year=yr,
+                        team=row['team'],
+                        position=row['position'],
+                        played=row['played'],
+                        won=row['won'],
+                        drawn=row['drawn'],
+                        lost=row['lost'],
+                        goals_for=row['goals_for'],
+                        goals_against=row['goals_against'],
+                        goal_difference=row['goal_difference'],
+                        points=row['points'],
+                        source="football-data.org",
+                        fetched_at=datetime.utcnow(),
+                    ))
+
+                db.commit()
+                fetched += 1
+                print(f"  ✅ Saved {len(table)} teams for {season_label}")
+            except Exception as e:
+                db.rollback()
+                errors += 1
+                print(f"  ❌ Error for {season_label}: {e}")
+            await asyncio.sleep(6)   # respect free-tier rate limit (10 req/min)
+
+        db.close()
+        print(f"📊 History populate done — fetched={fetched} skipped={skipped} errors={errors}")
+
+    background_tasks.add_task(_do_populate, target_years)
+    return {
+        "message": f"Fetching standings for {len(target_years)} seasons in background",
+        "seasons": [f"{yr}-{str(yr + 1)[-2:]}" for yr in target_years],
+    }
 
 
 @app.get("/fixtures")
@@ -1524,68 +1620,9 @@ async def predict_match(request: PredictionRequest, user: str = Depends(get_curr
             home_goals_pred = score_model_home[0].predict(score_feature_scaled)[0] if isinstance(score_model_home, list) else score_model_home.predict(score_feature_scaled)[0]
             away_goals_pred = score_model_away[0].predict(score_feature_scaled)[0] if isinstance(score_model_away, list) else score_model_away.predict(score_feature_scaled)[0]
         
-        # IMPROVED SCORE ROUNDING STRATEGY
-        # Use attack/defense strength to adjust predictions
-        home_attack_strength = all_features['home_form_goals_l5']
-        away_attack_strength = all_features['away_form_goals_l5']
-        home_defense_strength = all_features['home_form_conceded_l5']
-        away_defense_strength = all_features['away_form_conceded_l5']
-        
-        # Adjust predictions based on recent form
-        home_goals_adjusted = home_goals_pred * (home_attack_strength / 1.5) * (1.5 / away_defense_strength)
-        away_goals_adjusted = away_goals_pred * (away_attack_strength / 1.5) * (1.5 / home_defense_strength)
-        
-        # Smart rounding: use fractional part to determine rounding
-        def smart_round(value):
-            floor_val = int(np.floor(value))
-            frac = value - floor_val
-            # If fractional part > 0.4, round up with probability based on fraction
-            if frac >= 0.6:
-                return floor_val + 1
-            elif frac >= 0.3:
-                # 50-50 chance based on the fraction
-                return floor_val + 1 if np.random.random() < frac else floor_val
-            else:
-                return floor_val
-        
-        home_goals = max(0, min(score_max_goals, smart_round(home_goals_adjusted)))
-        away_goals = max(0, min(score_max_goals, smart_round(away_goals_adjusted)))
-        
-        # IMPROVED: Ensure score ALWAYS aligns with ensemble outcome probabilities
-        # Calculate ensemble probabilities first to determine final outcome
-        avg_home_prob = (base_proba[2] + lineup_proba[2]) / 2
-        avg_away_prob = (base_proba[0] + lineup_proba[0]) / 2
-        avg_draw_prob = (base_proba[1] + lineup_proba[1]) / 2
-        
-        # Determine the highest probability outcome
-        max_prob = max(avg_home_prob, avg_draw_prob, avg_away_prob)
-        
-        if avg_home_prob == max_prob and avg_home_prob > 0.40:
-            # Ensemble predicts HOME WIN - ensure score reflects this
-            if home_goals <= away_goals:
-                # Score contradicts - fix it
-                if avg_home_prob > 0.60:
-                    home_goals = away_goals + 2  # Strong home win
-                else:
-                    home_goals = away_goals + 1  # Close home win
-        
-        elif avg_away_prob == max_prob and avg_away_prob > 0.40:
-            # Ensemble predicts AWAY WIN - ensure score reflects this
-            if away_goals <= home_goals:
-                # Score contradicts - fix it
-                if avg_away_prob > 0.60:
-                    away_goals = home_goals + 2  # Strong away win
-                else:
-                    away_goals = home_goals + 1  # Close away win
-        
-        elif avg_draw_prob == max_prob and avg_draw_prob > 0.35:
-            # Ensemble predicts DRAW - ensure score reflects this
-            if home_goals != away_goals:
-                # Score contradicts - make it a draw
-                # Use the average of the two scores
-                avg_score = int(round((home_goals + away_goals) / 2))
-                home_goals = avg_score
-                away_goals = avg_score
+        # Keep raw λ values — Poisson grid in ensemble handles scoring
+        lambda_home = float(max(home_goals_pred, 0.05))
+        lambda_away = float(max(away_goals_pred, 0.05))
         
         # STAGE 2: Use Alignment Ensemble for consistent prediction
         # Detect if user provided custom formations (non-default)
@@ -1596,10 +1633,15 @@ async def predict_match(request: PredictionRequest, user: str = Depends(get_curr
         
         aligned_prediction = ensemble.predict(
             base_proba=base_proba,
-            score_pred=(home_goals, away_goals),
+            score_pred=(lambda_home, lambda_away),
             lineup_proba=lineup_proba,
-            has_custom_formation=has_custom_formation
+            has_custom_formation=has_custom_formation,
+            lambda_home=lambda_home,
+            lambda_away=lambda_away,
         )
+        # Read back the Poisson-derived scoreline
+        home_goals = aligned_prediction['expected_score']['home']
+        away_goals = aligned_prediction['expected_score']['away']
         
         # Format with confidence indicators
         formatted_prediction = format_prediction_with_confidence(aligned_prediction)
@@ -1781,7 +1823,7 @@ async def predict_match(request: PredictionRequest, user: str = Depends(get_curr
                         home_team=request.home_team,
                         away_team=request.away_team,
                         gameweek=gw,
-                        season="2025-26",
+                        season="2026-27",
                         status="SCHEDULED",
                         updated_at=datetime.utcnow(),
                     )
@@ -1806,7 +1848,7 @@ async def predict_match(request: PredictionRequest, user: str = Depends(get_curr
                 home_team=request.home_team,
                 away_team=request.away_team,
                 gameweek=gw,
-                season="2025-26",
+                season="2026-27",
                 predicted_outcome=formatted_prediction['prediction'].replace('_', ' ').title(),
                 predicted_home_goals=home_goals,
                 predicted_away_goals=away_goals,
@@ -2436,7 +2478,7 @@ async def get_game_of_the_gw(user: str = Depends(get_current_user)):
 
 if __name__ == "__main__":
     import uvicorn
-    print("🚀 Starting Enhanced Premier League Predictor API 2025-26...")
+    print("🚀 Starting Enhanced Premier League Predictor API 2026-27...")
     print(f"📊 Models: Enhanced v3 (125 combined features)")
     print(f"⚽ Teams: {len(CURRENT_SEASON_TEAMS)}")
     print("📝 Manual retraining mode: Retrain locally and redeploy")

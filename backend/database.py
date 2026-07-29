@@ -3,7 +3,7 @@ Database module for storing prediction history
 Uses SQLAlchemy with PostgreSQL
 """
 
-from sqlalchemy import create_engine, Column, Integer, String, Float, DateTime, JSON, Text, Boolean, Uuid
+from sqlalchemy import create_engine, Column, Integer, String, Float, DateTime, JSON, Text, Boolean, Uuid, UniqueConstraint
 from sqlalchemy.ext.declarative import declarative_base
 from sqlalchemy.orm import sessionmaker, Session
 from datetime import datetime
@@ -49,9 +49,7 @@ class Prediction(Base):
     away_team = Column(String(100), nullable=False, index=True)
     gameweek = Column(Integer, nullable=False, index=True)
     match_date = Column(DateTime, nullable=True)
-    season = Column(String(20), default="2025-26", nullable=False)
-    
-    # Predicted scores
+    season = Column(String(20), default="2026-27", nullable=False)
     predicted_home_goals = Column(Integer, nullable=False)
     predicted_away_goals = Column(Integer, nullable=False)
     predicted_outcome = Column(String(20), nullable=False)  # Home Win, Draw, Away Win
@@ -96,7 +94,7 @@ class Actual(Base):
     away_team = Column(String(100), nullable=False, index=True)
     gameweek = Column(Integer, nullable=False, index=True)
     match_date = Column(DateTime, nullable=True)
-    season = Column(String(20), default="2025-26", nullable=False)
+    season = Column(String(20), default="2026-27", nullable=False)
     
     # Actual scores (NULL until match is completed)
     actual_home_goals = Column(Integer, nullable=True)
@@ -115,14 +113,22 @@ class Actual(Base):
 
 
 class Standing(Base):
-    """Store Premier League standings - updated periodically"""
+    """
+    Live PL standings for the current/running season.
+    One row per (season, gameweek, team) — a full snapshot is written every
+    time standings are fetched, so historical GW progress is preserved.
+    Completed seasons go into PLStandingsHistory (no gameweek needed there).
+    """
     __tablename__ = "standing"
-    
+    __table_args__ = (
+        UniqueConstraint('season', 'gameweek', 'team', name='uq_standing_season_gw_team'),
+    )
+
     id = Column(Integer, primary_key=True, autoincrement=True)
-    
-    # Season and Gameweek
-    season = Column(String(20), default="2025-26", nullable=False, index=True)
-    gameweek = Column(Integer, nullable=False, index=True)  # Last completed gameweek
+
+    # Each row is one (season, gameweek) snapshot for one team
+    season = Column(String(20), default="2026-27", nullable=False, index=True)
+    gameweek = Column(Integer, nullable=False, index=True)  # Gameweek this snapshot was taken after
     
     # Team information
     team = Column(String(100), nullable=False, index=True)
@@ -164,8 +170,49 @@ class Message(Base):
         return f"<Message {self.message_id}: {self.email} at {self.created_at}>"
 
 
+class PLStandingsHistory(Base):
+    """
+    Historical Premier League standings for seasons 2011-12 through 2025-26.
+    Enterprise-standard single-table design: one row per (season, team).
+    Indexed on (season, team) for fast season-filtered queries.
+    """
+    __tablename__ = "pl_standings_history"
+    __table_args__ = (
+        UniqueConstraint('season', 'team', name='uq_pl_history_season_team'),
+    )
+
+    id = Column(Integer, primary_key=True, autoincrement=True)
+
+    # Season label e.g. "2011-12", "2020-21" — the completed historical season
+    season = Column(String(20), nullable=False, index=True)
+    # Start year as integer for ordering (2011, 2012, …, 2025)
+    season_year = Column(Integer, nullable=False, index=True)
+
+    # Team
+    team = Column(String(100), nullable=False, index=True)
+    position = Column(Integer, nullable=False)
+
+    # Stats (final-table figures for the season)
+    played = Column(Integer, nullable=False, default=0)
+    won = Column(Integer, nullable=False, default=0)
+    drawn = Column(Integer, nullable=False, default=0)
+    lost = Column(Integer, nullable=False, default=0)
+    goals_for = Column(Integer, nullable=False, default=0)
+    goals_against = Column(Integer, nullable=False, default=0)
+    goal_difference = Column(Integer, nullable=False, default=0)
+    points = Column(Integer, nullable=False, default=0)
+
+    # Metadata
+    source = Column(String(50), default="football-data.org")
+    fetched_at = Column(DateTime, default=datetime.utcnow, nullable=False)
+    updated_at = Column(DateTime, default=datetime.utcnow, onupdate=datetime.utcnow, nullable=False)
+
+    def __repr__(self):
+        return f"<PLStandingsHistory {self.season} | {self.position}. {self.team} — {self.points}pts>"
+
+
 def init_db():
-    """Initialize database and create tables"""
+    """Initialize database and create all tables (old + new 2026-27 tables + history table)"""
     Base.metadata.create_all(bind=engine)
 
 

@@ -13,28 +13,29 @@ from dotenv import load_dotenv
 
 load_dotenv()
 
-# FPL team ID → DB-format team name (2025-26 season)
+# FPL team ID → DB-format team name (2026-27 season)
+# FPL 2026-27 team IDs — verified against bootstrap-static API 2026-07-29
 FPL_TEAM_ID_TO_NAME = {
     1:  'Arsenal FC',
     2:  'Aston Villa FC',
-    3:  'Burnley FC',
-    4:  'AFC Bournemouth',
-    5:  'Brentford FC',
-    6:  'Brighton & Hove Albion FC',
-    7:  'Chelsea FC',
+    3:  'AFC Bournemouth',
+    4:  'Brentford FC',
+    5:  'Brighton & Hove Albion FC',
+    6:  'Chelsea FC',
+    7:  'Coventry City FC',   # COV (promoted)
     8:  'Crystal Palace FC',
     9:  'Everton FC',
     10: 'Fulham FC',
-    11: 'Leeds United FC',
-    12: 'Liverpool FC',
-    13: 'Manchester City FC',
-    14: 'Manchester United FC',
-    15: 'Newcastle United FC',
-    16: 'Nottingham Forest FC',
-    17: 'Sunderland AFC',
-    18: 'Tottenham Hotspur FC',
-    19: 'West Ham United FC',
-    20: 'Wolverhampton Wanderers FC',
+    11: 'Hull City AFC',      # HUL (promoted)
+    12: 'Ipswich Town FC',
+    13: 'Leeds United FC',    # LEE (promoted)
+    14: 'Liverpool FC',
+    15: 'Manchester City FC',
+    16: 'Manchester United FC',
+    17: 'Newcastle United FC',
+    18: 'Nottingham Forest FC',
+    19: 'Tottenham Hotspur FC',  # TOT
+    20: 'Sunderland AFC',        # SUN (promoted)
 }
 
 
@@ -48,14 +49,14 @@ class FootballAPI:
         } if self.api_key else {}
         # Premier League competition ID
         self.competition_id = 2021  # PL
-        # Current season 2025-26
-        self.season = 2025
+        # Current season 2026-27
+        self.season = 2026
 
         # FPL bootstrap cache (team map + current GW)
         self._fpl_bootstrap_cache: Optional[Dict] = None
         self._fpl_bootstrap_fetched_at: Optional[datetime] = None
 
-        # Load real 2025-26 season data
+        # Load real 2026-27 season data
         self.real_matches_data = self._load_real_season_data()
                 # Stadium mapping for Premier League teams
         self.stadiums = {
@@ -64,21 +65,21 @@ class FootballAPI:
             'AFC Bournemouth': 'Vitality Stadium',
             'Brentford FC': 'Gtech Community Stadium',
             'Brighton & Hove Albion FC': 'American Express Stadium',
-            'Burnley FC': 'Turf Moor',
             'Chelsea FC': 'Stamford Bridge',
+            'Coventry City FC': 'Coventry Building Society Arena',
             'Crystal Palace FC': 'Selhurst Park',
-            'Everton FC': 'Goodison Park',
+            'Everton FC': 'Hill Dickinson Stadium',
             'Fulham FC': 'Craven Cottage',
+            'Hull City AFC': 'MKM Stadium',
+            'Ipswich Town FC': 'Portman Road',
             'Leeds United FC': 'Elland Road',
             'Liverpool FC': 'Anfield',
             'Manchester City FC': 'Etihad Stadium',
             'Manchester United FC': 'Old Trafford',
-            'Newcastle United FC': 'St. James\' Park',
+            'Newcastle United FC': 'St James\' Park',
             'Nottingham Forest FC': 'The City Ground',
             'Sunderland AFC': 'Stadium of Light',
             'Tottenham Hotspur FC': 'Tottenham Hotspur Stadium',
-            'West Ham United FC': 'London Stadium',
-            'Wolverhampton Wanderers FC': 'Molineux Stadium'
         }
     
     # ------------------------------------------------------------------ FPL API --
@@ -131,13 +132,18 @@ class FootballAPI:
                 'man utd': 'Manchester United FC',
                 'spurs': 'Tottenham Hotspur FC',
                 'tottenham': 'Tottenham Hotspur FC',
-                'wolves': 'Wolverhampton Wanderers FC',
-                'wolverhampton': 'Wolverhampton Wanderers FC',
                 'brighton': 'Brighton & Hove Albion FC',
                 'newcastle': 'Newcastle United FC',
-                'west ham': 'West Ham United FC',
                 'crystal palace': 'Crystal Palace FC',
                 'sunderland': 'Sunderland AFC',
+                'hull': 'Hull City AFC',
+                'hull city': 'Hull City AFC',
+                'coventry': 'Coventry City FC',
+                'coventry city': 'Coventry City FC',
+                'ipswich': 'Ipswich Town FC',
+                'ipswich town': 'Ipswich Town FC',
+                'leeds': 'Leeds United FC',
+                'leeds united': 'Leeds United FC',
             })
             result = {}
             for fpl_id, short_name in fpl_id_to_short.items():
@@ -217,14 +223,14 @@ class FootballAPI:
     # --------------------------------------------------------- end FPL API block --
 
     def _load_real_season_data(self) -> Dict:
-        """Load real 2025-26 season data from saved API response"""
+        """Load real 2026-27 season data from saved API response"""
         
         try:
-            data_path = Path(__file__).parent.parent / 'data' / 'raw' / 'formatted_2025_26_matches.json'
+            data_path = Path(__file__).parent.parent / 'data' / 'raw' / 'formatted_2026_27_matches.json'
             if data_path.exists():
                 with open(data_path, 'r') as f:
                     data = json.load(f)
-                    print(f"✅ Loaded real 2025-26 season data: {len(data)} gameweeks")
+                    print(f"✅ Loaded real 2026-27 season data: {len(data)} gameweeks")
                     return data
         except Exception as e:
             print(f"⚠️ Could not load real season data: {e}")
@@ -318,7 +324,7 @@ class FootballAPI:
     
     def _get_fallback_data(self, gameweek: Optional[int] = None, status: Optional[str] = None) -> List[Dict]:
         """
-        Use real 2025-26 season data loaded from API response
+        Use real 2026-27 season data loaded from API response
         """
         if not self.real_matches_data:
             print("⚠️ No real season data available")
@@ -360,8 +366,8 @@ class FootballAPI:
                         return config.get('current_gameweek', 30)
             except Exception:
                 pass
-        # Default to gameweek 30 for 2025-26 season (March 2026)
-        return 30
+        # Default to gameweek 1 for 2026-27 season
+        return 1
     
     def _get_fpl_standings(self) -> Optional[List[Dict]]:
         """Fetch standings from FPL API - teams sorted by points"""
@@ -578,28 +584,28 @@ class FootballAPI:
         return formatted
     
     def _get_fallback_standings(self) -> List[Dict]:
-        """Fallback standings data - Official 2025-26 Premier League standings after GW20"""
+        """Fallback standings data - 2026-27 Premier League placeholder (season start)"""
         return [
-            {'position': 1, 'team': 'Arsenal FC', 'played': 20, 'won': 15, 'drawn': 3, 'lost': 2, 'gf': 40, 'ga': 14, 'gd': 26, 'points': 48, 'form': 'W,W,W,W,W'},
-            {'position': 2, 'team': 'Manchester City FC', 'played': 20, 'won': 13, 'drawn': 3, 'lost': 4, 'gf': 44, 'ga': 18, 'gd': 26, 'points': 42, 'form': 'W,W,W,D,D'},
-            {'position': 3, 'team': 'Aston Villa FC', 'played': 20, 'won': 13, 'drawn': 3, 'lost': 4, 'gf': 33, 'ga': 24, 'gd': 9, 'points': 42, 'form': 'W,W,W,L,W'},
-            {'position': 4, 'team': 'Liverpool FC', 'played': 20, 'won': 10, 'drawn': 4, 'lost': 6, 'gf': 32, 'ga': 28, 'gd': 4, 'points': 34, 'form': 'W,W,W,D,D'},
-            {'position': 5, 'team': 'Chelsea FC', 'played': 20, 'won': 8, 'drawn': 7, 'lost': 5, 'gf': 33, 'ga': 22, 'gd': 11, 'points': 31, 'form': 'D,W,D,L,D'},
-            {'position': 6, 'team': 'Manchester United FC', 'played': 20, 'won': 8, 'drawn': 7, 'lost': 5, 'gf': 34, 'ga': 30, 'gd': 4, 'points': 31, 'form': 'D,L,W,D,D'},
-            {'position': 7, 'team': 'Brentford FC', 'played': 20, 'won': 9, 'drawn': 3, 'lost': 8, 'gf': 32, 'ga': 28, 'gd': 4, 'points': 30, 'form': 'D,W,W,D,W'},
-            {'position': 8, 'team': 'Sunderland AFC', 'played': 20, 'won': 7, 'drawn': 9, 'lost': 4, 'gf': 21, 'ga': 19, 'gd': 2, 'points': 30, 'form': 'W,D,D,D,D'},
-            {'position': 9, 'team': 'Newcastle United FC', 'played': 20, 'won': 8, 'drawn': 5, 'lost': 7, 'gf': 28, 'ga': 24, 'gd': 4, 'points': 29, 'form': 'D,L,W,W,W'},
-            {'position': 10, 'team': 'Brighton & Hove Albion FC', 'played': 20, 'won': 7, 'drawn': 7, 'lost': 6, 'gf': 30, 'ga': 27, 'gd': 3, 'points': 28, 'form': 'L,D,L,D,W'},
-            {'position': 11, 'team': 'Fulham FC', 'played': 20, 'won': 8, 'drawn': 4, 'lost': 8, 'gf': 28, 'ga': 29, 'gd': -1, 'points': 28, 'form': 'W,W,W,D,D'},
-            {'position': 12, 'team': 'Everton FC', 'played': 20, 'won': 8, 'drawn': 4, 'lost': 8, 'gf': 22, 'ga': 24, 'gd': -2, 'points': 28, 'form': 'L,L,D,W,L'},
-            {'position': 13, 'team': 'Tottenham Hotspur FC', 'played': 20, 'won': 7, 'drawn': 6, 'lost': 7, 'gf': 28, 'ga': 24, 'gd': 4, 'points': 27, 'form': 'L,L,W,D,D'},
-            {'position': 14, 'team': 'Crystal Palace FC', 'played': 20, 'won': 7, 'drawn': 6, 'lost': 7, 'gf': 22, 'ga': 23, 'gd': -1, 'points': 27, 'form': 'L,L,L,D,L'},
-            {'position': 15, 'team': 'AFC Bournemouth', 'played': 20, 'won': 5, 'drawn': 8, 'lost': 7, 'gf': 31, 'ga': 38, 'gd': -7, 'points': 23, 'form': 'D,D,L,D,L'},
-            {'position': 16, 'team': 'Leeds United FC', 'played': 20, 'won': 5, 'drawn': 7, 'lost': 8, 'gf': 26, 'ga': 33, 'gd': -7, 'points': 22, 'form': 'D,W,D,D,D'},
-            {'position': 17, 'team': 'Nottingham Forest FC', 'played': 20, 'won': 5, 'drawn': 3, 'lost': 12, 'gf': 19, 'ga': 33, 'gd': -14, 'points': 18, 'form': 'W,L,L,L,L'},
-            {'position': 18, 'team': 'West Ham United FC', 'played': 20, 'won': 3, 'drawn': 5, 'lost': 12, 'gf': 21, 'ga': 41, 'gd': -20, 'points': 14, 'form': 'L,L,L,D,L'},
-            {'position': 19, 'team': 'Burnley FC', 'played': 20, 'won': 3, 'drawn': 3, 'lost': 14, 'gf': 20, 'ga': 39, 'gd': -19, 'points': 12, 'form': 'L,D,D,L,L'},
-            {'position': 20, 'team': 'Wolverhampton Wanderers FC', 'played': 20, 'won': 1, 'drawn': 3, 'lost': 16, 'gf': 14, 'ga': 40, 'gd': -26, 'points': 6, 'form': 'L,L,L,D,W'}
+            {'position': 1,  'team': 'Arsenal FC',                 'played': 0, 'won': 0, 'drawn': 0, 'lost': 0, 'gf': 0, 'ga': 0, 'gd': 0, 'points': 0, 'form': ''},
+            {'position': 2,  'team': 'Liverpool FC',               'played': 0, 'won': 0, 'drawn': 0, 'lost': 0, 'gf': 0, 'ga': 0, 'gd': 0, 'points': 0, 'form': ''},
+            {'position': 3,  'team': 'Manchester City FC',         'played': 0, 'won': 0, 'drawn': 0, 'lost': 0, 'gf': 0, 'ga': 0, 'gd': 0, 'points': 0, 'form': ''},
+            {'position': 4,  'team': 'Chelsea FC',                 'played': 0, 'won': 0, 'drawn': 0, 'lost': 0, 'gf': 0, 'ga': 0, 'gd': 0, 'points': 0, 'form': ''},
+            {'position': 5,  'team': 'Aston Villa FC',             'played': 0, 'won': 0, 'drawn': 0, 'lost': 0, 'gf': 0, 'ga': 0, 'gd': 0, 'points': 0, 'form': ''},
+            {'position': 6,  'team': 'Tottenham Hotspur FC',       'played': 0, 'won': 0, 'drawn': 0, 'lost': 0, 'gf': 0, 'ga': 0, 'gd': 0, 'points': 0, 'form': ''},
+            {'position': 7,  'team': 'Newcastle United FC',        'played': 0, 'won': 0, 'drawn': 0, 'lost': 0, 'gf': 0, 'ga': 0, 'gd': 0, 'points': 0, 'form': ''},
+            {'position': 8,  'team': 'Brighton & Hove Albion FC',  'played': 0, 'won': 0, 'drawn': 0, 'lost': 0, 'gf': 0, 'ga': 0, 'gd': 0, 'points': 0, 'form': ''},
+            {'position': 9,  'team': 'Manchester United FC',       'played': 0, 'won': 0, 'drawn': 0, 'lost': 0, 'gf': 0, 'ga': 0, 'gd': 0, 'points': 0, 'form': ''},
+            {'position': 10, 'team': 'Brentford FC',               'played': 0, 'won': 0, 'drawn': 0, 'lost': 0, 'gf': 0, 'ga': 0, 'gd': 0, 'points': 0, 'form': ''},
+            {'position': 11, 'team': 'Fulham FC',                  'played': 0, 'won': 0, 'drawn': 0, 'lost': 0, 'gf': 0, 'ga': 0, 'gd': 0, 'points': 0, 'form': ''},
+            {'position': 12, 'team': 'Nottingham Forest FC',       'played': 0, 'won': 0, 'drawn': 0, 'lost': 0, 'gf': 0, 'ga': 0, 'gd': 0, 'points': 0, 'form': ''},
+            {'position': 13, 'team': 'Crystal Palace FC',          'played': 0, 'won': 0, 'drawn': 0, 'lost': 0, 'gf': 0, 'ga': 0, 'gd': 0, 'points': 0, 'form': ''},
+            {'position': 14, 'team': 'Everton FC',                 'played': 0, 'won': 0, 'drawn': 0, 'lost': 0, 'gf': 0, 'ga': 0, 'gd': 0, 'points': 0, 'form': ''},
+            {'position': 15, 'team': 'Sunderland AFC',             'played': 0, 'won': 0, 'drawn': 0, 'lost': 0, 'gf': 0, 'ga': 0, 'gd': 0, 'points': 0, 'form': ''},
+            {'position': 16, 'team': 'AFC Bournemouth',            'played': 0, 'won': 0, 'drawn': 0, 'lost': 0, 'gf': 0, 'ga': 0, 'gd': 0, 'points': 0, 'form': ''},
+            {'position': 17, 'team': 'Leeds United FC',            'played': 0, 'won': 0, 'drawn': 0, 'lost': 0, 'gf': 0, 'ga': 0, 'gd': 0, 'points': 0, 'form': ''},
+            {'position': 18, 'team': 'Ipswich Town FC',            'played': 0, 'won': 0, 'drawn': 0, 'lost': 0, 'gf': 0, 'ga': 0, 'gd': 0, 'points': 0, 'form': ''},
+            {'position': 19, 'team': 'Coventry City FC',           'played': 0, 'won': 0, 'drawn': 0, 'lost': 0, 'gf': 0, 'ga': 0, 'gd': 0, 'points': 0, 'form': ''},
+            {'position': 20, 'team': 'Hull City AFC',              'played': 0, 'won': 0, 'drawn': 0, 'lost': 0, 'gf': 0, 'ga': 0, 'gd': 0, 'points': 0, 'form': ''},
         ]
 
     def sync_actual_from_api(self, db, gameweeks: list = None) -> dict:
@@ -652,6 +658,7 @@ class FootballAPI:
 
                     try:
                         rec = db.query(Actual).filter(
+                            Actual.season    == '2026-27',
                             Actual.home_team == home,
                             Actual.away_team == away,
                             Actual.gameweek  == gw,
@@ -688,7 +695,7 @@ class FootballAPI:
                                 away_team         = away,
                                 gameweek          = gw,
                                 match_date        = match_date,
-                                season            = '2025-26',
+                                season            = '2026-27',
                                 actual_home_goals = h_goals,
                                 actual_away_goals = a_goals,
                                 actual_outcome    = outcome,
@@ -712,6 +719,57 @@ class FootballAPI:
             print(f"  ⚠ sync_actual commit error: {commit_err}")
 
         return {'updated': updated, 'inserted': inserted, 'errors': errors}
+
+    def get_standings_for_season(self, season_year: int) -> List[Dict]:
+        """
+        Fetch the FINAL standings for a completed historical PL season.
+        season_year is the START year (e.g. 2020 → 2020-21).
+        Tries football-data.org API only (requires API key).
+        Returns list of dicts with keys: position, team, played, won, drawn, lost,
+        goals_for, goals_against, goal_difference, points.
+        """
+        season_label = f"{season_year}-{str(season_year + 1)[-2:]}"
+
+        # Only football-data.org has reliable historical data for all PL seasons
+        try:
+            url = f"{self.base_url}/competitions/{self.competition_id}/standings"
+            params = {'season': season_year}
+            response = requests.get(url, headers=self.headers, params=params, timeout=10)
+
+            if response.status_code == 200:
+                data = response.json()
+                standings = data.get('standings', [])
+                if standings:
+                    table = standings[0].get('table', [])
+                    result = []
+                    for entry in table:
+                        result.append({
+                            'position':       entry.get('position', 0),
+                            'team':           entry.get('team', {}).get('name', ''),
+                            'played':         entry.get('playedGames', 0),
+                            'won':            entry.get('won', 0),
+                            'drawn':          entry.get('draw', 0),
+                            'lost':           entry.get('lost', 0),
+                            'goals_for':      entry.get('goalsFor', 0),
+                            'goals_against':  entry.get('goalsAgainst', 0),
+                            'goal_difference': entry.get('goalDifference', 0),
+                            'points':         entry.get('points', 0),
+                        })
+                    print(f"✅ Historical standings fetched for {season_label}: {len(result)} teams")
+                    return result
+            elif response.status_code == 400:
+                print(f"⚠️ Season {season_year} not available on football-data.org (400)")
+            elif response.status_code == 403:
+                print(f"⚠️ API key tier does not cover season {season_year} (403)")
+            elif response.status_code == 429:
+                print(f"⚠️ Rate limited fetching {season_year} — wait and retry")
+            else:
+                print(f"⚠️ football-data.org returned {response.status_code} for season {season_year}")
+
+        except Exception as e:
+            print(f"⚠️ Error fetching historical standings for {season_year}: {e}")
+
+        return []
 
 
 # Create singleton instance

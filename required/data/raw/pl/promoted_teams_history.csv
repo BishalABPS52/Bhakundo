@@ -1,0 +1,733 @@
+match_id,season,gameweek,match_date,home_team,away_team,home_score,away_score,home_goals,away_goals,status,result,competition
+2013-14_PL_Liv_Hul_01/01/14,2013-14,,01/01/14,Liverpool FC,Hull City AFC,2,0,2,0,FINISHED,H,PL
+2014-15_PL_Hul_Eve_01/01/15,2014-15,,01/01/15,Hull City AFC,Everton FC,2,0,2,0,FINISHED,H,PL
+2021-22_Championship_Bla_Hul_01/01/2022,2021-22,,01/01/2022,Blackpool FC,Hull City AFC,1,0,1,0,FINISHED,H,Championship
+2022-23_Championship_Cov_Bri_01/01/2023,2022-23,,01/01/2023,Coventry City FC,Bristol City FC,1,1,1,1,FINISHED,D,Championship
+2023-24_Championship_Mid_Cov_01/01/2024,2023-24,,01/01/2024,Middlesbrough FC,Coventry City FC,1,3,1,3,FINISHED,A,Championship
+2023-24_Championship_Sto_Ips_01/01/2024,2023-24,,01/01/2024,Stoke City FC,Ipswich Town FC,0,0,0,0,FINISHED,D,Championship
+2023-24_Championship_She_Hul_01/01/2024,2023-24,,01/01/2024,Sheffield Wednesday FC,Hull City AFC,3,1,3,1,FINISHED,H,Championship
+2024-25_Championship_Hul_Mid_01/01/2025,2024-25,,01/01/2025,Hull City AFC,Middlesbrough FC,0,1,0,1,FINISHED,A,Championship
+2024-25_Championship_Car_Cov_01/01/2025,2024-25,,01/01/2025,Cardiff City FC,Coventry City FC,1,1,1,1,FINISHED,D,Championship
+2025-26_Championship_Ips_Oxf_01/01/2026,2025-26,,01/01/2026,Ipswich Town FC,Oxford,2,1,2,1,FINISHED,H,Championship
+2025-26_Championship_Hul_Sto_01/01/2026,2025-26,,01/01/2026,Hull City AFC,Stoke City FC,0,1,0,1,FINISHED,A,Championship
+2025-26_Championship_Cha_Cov_01/01/2026,2025-26,,01/01/2026,Charlton Athletic FC,Coventry City FC,1,1,1,1,FINISHED,D,Championship
+2013-14_PL_Hul_Tot_01/02/14,2013-14,,01/02/14,Hull City AFC,Tottenham Hotspur FC,1,1,1,1,FINISHED,D,PL
+2016-17_PL_Man_Hul_01/02/17,2016-17,,01/02/17,Manchester United FC,Hull City AFC,0,0,0,0,FINISHED,D,PL
+2024-25_PL_Ips_Sou_01/02/2025,2024-25,,01/02/2025,Ipswich Town FC,Southampton FC,1,2,1,2,FINISHED,A,PL
+2024-25_Championship_Hul_Sto_01/02/2025,2024-25,,01/02/2025,Hull City AFC,Stoke City FC,1,2,1,2,FINISHED,A,Championship
+2024-25_Championship_Swa_Cov_01/02/2025,2024-25,,01/02/2025,Swansea City AFC,Coventry City FC,0,2,0,2,FINISHED,A,Championship
+2013-14_PL_Hul_New_01/03/14,2013-14,,01/03/14,Hull City AFC,Newcastle United FC,1,4,1,4,FINISHED,A,PL
+2023-24_Championship_Wes_Cov_01/03/2024,2023-24,,01/03/2024,West Bromwich Albion FC,Coventry City FC,2,1,2,1,FINISHED,H,Championship
+2024-25_Championship_Oxf_Cov_01/03/2025,2024-25,,01/03/2025,Oxford,Coventry City FC,2,3,2,3,FINISHED,A,Championship
+2016-17_PL_Hul_Wes_01/04/17,2016-17,,01/04/17,Hull City AFC,West Ham United FC,2,1,2,1,FINISHED,H,PL
+2021-22_Championship_Hul_Hud_01/04/2022,2021-22,,01/04/2022,Hull City AFC,Huddersfield Town AFC,0,1,0,1,FINISHED,A,Championship
+2022-23_Championship_Hul_Rot_01/04/2023,2022-23,,01/04/2023,Hull City AFC,Rotherham United FC,0,0,0,0,FINISHED,D,Championship
+2022-23_Championship_Cov_Sto_01/04/2023,2022-23,,01/04/2023,Coventry City FC,Stoke City FC,0,4,0,4,FINISHED,A,Championship
+2023-24_Championship_Lee_Hul_01/04/2024,2023-24,,01/04/2024,Leeds United FC,Hull City AFC,3,1,3,1,FINISHED,H,Championship
+2023-24_Championship_Ips_Sou_01/04/2024,2023-24,,01/04/2024,Ipswich Town FC,Southampton FC,3,2,3,2,FINISHED,H,Championship
+2023-24_Championship_Cov_Car_01/04/2024,2023-24,,01/04/2024,Coventry City FC,Cardiff City FC,1,2,1,2,FINISHED,A,Championship
+2020-21_Championship_Hud_Cov_01/05/2021,2020-21,,01/05/2021,Huddersfield Town AFC,Coventry City FC,1,1,1,1,FINISHED,D,Championship
+2016-17_PL_Hul_Che_01/10/16,2016-17,,01/10/16,Hull City AFC,Chelsea FC,0,2,0,2,FINISHED,A,PL
+2022-23_Championship_Cov_Mid_01/10/2022,2022-23,,01/10/2022,Coventry City FC,Middlesbrough FC,1,0,1,0,FINISHED,H,Championship
+2024-25_Championship_Cov_Bla_01/10/2024,2024-25,,01/10/2024,Coventry City FC,Blackburn Rovers FC,3,0,3,0,FINISHED,H,Championship
+2024-25_Championship_Que_Hul_01/10/2024,2024-25,,01/10/2024,Queens Park Rangers FC,Hull City AFC,1,3,1,3,FINISHED,A,Championship
+2025-26_Championship_Mil_Cov_01/10/2025,2025-26,,01/10/2025,Millwall FC,Coventry City FC,0,4,0,4,FINISHED,A,Championship
+2014-15_PL_Hul_Sou_01/11/14,2014-15,,01/11/14,Hull City AFC,Southampton FC,0,1,0,1,FINISHED,A,PL
+2022-23_Championship_Hul_Mid_01/11/2022,2022-23,,01/11/2022,Hull City AFC,Middlesbrough FC,1,3,1,3,FINISHED,A,Championship
+2022-23_Championship_Cov_Bla_01/11/2022,2022-23,,01/11/2022,Coventry City FC,Blackburn Rovers FC,1,0,1,0,FINISHED,H,Championship
+2025-26_Championship_Nor_Hul_01/11/2025,2025-26,,01/11/2025,Norwich City FC,Hull City AFC,0,2,0,2,FINISHED,A,Championship
+2025-26_Championship_Que_Ips_01/11/2025,2025-26,,01/11/2025,Queens Park Rangers FC,Ipswich Town FC,1,4,1,4,FINISHED,A,Championship
+2013-14_PL_Hul_Liv_01/12/13,2013-14,,01/12/13,Hull City AFC,Liverpool FC,3,1,3,1,FINISHED,H,PL
+2020-21_Championship_Der_Cov_01/12/2020,2020-21,,01/12/2020,Derby County FC,Coventry City FC,1,1,1,1,FINISHED,D,Championship
+2016-17_PL_Wes_Hul_02/01/17,2016-17,,02/01/17,West Bromwich Albion FC,Hull City AFC,3,1,3,1,FINISHED,H,PL
+2020-21_Championship_Mil_Cov_02/01/2021,2020-21,,02/01/2021,Millwall FC,Coventry City FC,1,2,1,2,FINISHED,A,Championship
+2022-23_Championship_Wig_Hul_02/01/2023,2022-23,,02/01/2023,Wigan Athletic FC,Hull City AFC,1,4,1,4,FINISHED,A,Championship
+2020-21_Championship_Cov_Not_02/02/2021,2020-21,,02/02/2021,Coventry City FC,Nottingham Forest FC,1,2,1,2,FINISHED,A,Championship
+2020-21_Championship_Cov_Mid_02/03/2021,2020-21,,02/03/2021,Coventry City FC,Middlesbrough FC,1,2,1,2,FINISHED,A,Championship
+2023-24_Championship_Pre_Hul_02/03/2024,2023-24,,02/03/2024,Preston North End FC,Hull City AFC,0,0,0,0,FINISHED,D,Championship
+2023-24_Championship_Ply_Ips_02/03/2024,2023-24,,02/03/2024,Plymouth,Ipswich Town FC,0,2,0,2,FINISHED,A,Championship
+2020-21_Championship_Que_Cov_02/04/2021,2020-21,,02/04/2021,Queens Park Rangers FC,Coventry City FC,3,0,3,0,FINISHED,H,Championship
+2021-22_Championship_Cov_Bla_02/04/2022,2021-22,,02/04/2022,Coventry City FC,Blackburn Rovers FC,2,2,2,2,FINISHED,D,Championship
+2024-25_PL_AFC_Ips_02/04/2025,2024-25,,02/04/2025,AFC Bournemouth,Ipswich Town FC,1,2,1,2,FINISHED,A,PL
+2025-26_Championship_Wat_Cov_02/05/2026,2025-26,,02/05/2026,Watford FC,Coventry City FC,0,4,0,4,FINISHED,A,Championship
+2025-26_Championship_Hul_Nor_02/05/2026,2025-26,,02/05/2026,Hull City AFC,Norwich City FC,2,1,2,1,FINISHED,H,Championship
+2025-26_Championship_Ips_Que_02/05/2026,2025-26,,02/05/2026,Ipswich Town FC,Queens Park Rangers FC,3,0,3,0,FINISHED,H,Championship
+2023-24_Championship_Cov_Wat_02/09/2023,2023-24,,02/09/2023,Coventry City FC,Watford FC,3,3,3,3,FINISHED,D,Championship
+2023-24_Championship_Ips_Car_02/09/2023,2023-24,,02/09/2023,Ipswich Town FC,Cardiff City FC,3,2,3,2,FINISHED,H,Championship
+2023-24_Championship_Lei_Hul_02/09/2023,2023-24,,02/09/2023,Leicester City FC,Hull City AFC,0,1,0,1,FINISHED,A,Championship
+2020-21_Championship_Cov_AFC_02/10/2020,2020-21,,02/10/2020,Coventry City FC,AFC Bournemouth,1,3,1,3,FINISHED,A,Championship
+2021-22_Championship_Cov_Ful_02/10/2021,2021-22,,02/10/2021,Coventry City FC,Fulham FC,4,1,4,1,FINISHED,H,Championship
+2021-22_Championship_Hul_Mid_02/10/2021,2021-22,,02/10/2021,Hull City AFC,Middlesbrough FC,2,0,2,0,FINISHED,H,Championship
+2013-14_PL_Hul_Sun_02/11/13,2013-14,,02/11/13,Hull City AFC,Sunderland AFC,1,0,1,0,FINISHED,H,PL
+2021-22_Championship_Cov_Swa_02/11/2021,2021-22,,02/11/2021,Coventry City FC,Swansea City AFC,1,2,1,2,FINISHED,A,Championship
+2024-25_PL_Ips_Lei_02/11/2024,2024-25,,02/11/2024,Ipswich Town FC,Leicester City FC,1,1,1,1,FINISHED,D,PL
+2024-25_Championship_Mid_Cov_02/11/2024,2024-25,,02/11/2024,Middlesbrough FC,Coventry City FC,0,3,0,3,FINISHED,A,Championship
+2024-25_Championship_Hul_Por_02/11/2024,2024-25,,02/11/2024,Hull City AFC,Portsmouth,1,1,1,1,FINISHED,D,Championship
+2023-24_Championship_Ips_Cov_02/12/2023,2023-24,,02/12/2023,Ipswich Town FC,Coventry City FC,2,1,2,1,FINISHED,H,Championship
+2023-24_Championship_Hul_Wat_02/12/2023,2023-24,,02/12/2023,Hull City AFC,Watford FC,1,2,1,2,FINISHED,A,Championship
+2025-26_Championship_Bla_Ips_02/12/2025,2025-26,,02/12/2025,Blackburn Rovers FC,Ipswich Town FC,1,1,1,1,FINISHED,D,Championship
+2022-23_Championship_Wes_Cov_03/02/2023,2022-23,,03/02/2023,West Bromwich Albion FC,Coventry City FC,1,0,1,0,FINISHED,H,Championship
+2023-24_Championship_Hul_Mil_03/02/2024,2023-24,,03/02/2024,Hull City AFC,Millwall FC,1,0,1,0,FINISHED,H,Championship
+2023-24_Championship_Nor_Cov_03/02/2024,2023-24,,03/02/2024,Norwich City FC,Coventry City FC,2,1,2,1,FINISHED,H,Championship
+2023-24_Championship_Pre_Ips_03/02/2024,2023-24,,03/02/2024,Preston North End FC,Ipswich Town FC,3,2,3,2,FINISHED,H,Championship
+2025-26_Championship_Hul_Wat_03/02/2026,2025-26,,03/02/2026,Hull City AFC,Watford FC,0,0,0,0,FINISHED,D,Championship
+2014-15_PL_Hul_Sun_03/03/15,2014-15,,03/03/15,Hull City AFC,Sunderland AFC,1,1,1,1,FINISHED,D,PL
+2022-23_Championship_Hul_Wes_03/03/2023,2022-23,,03/03/2023,Hull City AFC,West Bromwich Albion FC,2,0,2,0,FINISHED,H,Championship
+2025-26_Championship_Ips_Hul_03/03/2026,2025-26,,03/03/2026,Ipswich Town FC,Hull City AFC,1,0,1,0,FINISHED,H,Championship
+2025-26_Championship_Cov_Der_03/04/2026,2025-26,,03/04/2026,Coventry City FC,Derby County FC,3,2,3,2,FINISHED,H,Championship
+2025-26_Championship_Oxf_Hul_03/04/2026,2025-26,,03/04/2026,Oxford,Hull City AFC,1,1,1,1,FINISHED,D,Championship
+2013-14_PL_Ast_Hul_03/05/14,2013-14,,03/05/14,Aston Villa FC,Hull City AFC,3,1,3,1,FINISHED,H,PL
+2024-25_Championship_Cov_Mid_03/05/2025,2024-25,,03/05/2025,Coventry City FC,Middlesbrough FC,2,0,2,0,FINISHED,H,Championship
+2024-25_Championship_Por_Hul_03/05/2025,2024-25,,03/05/2025,Portsmouth,Hull City AFC,1,1,1,1,FINISHED,D,Championship
+2024-25_PL_Eve_Ips_03/05/2025,2024-25,,03/05/2025,Everton FC,Ipswich Town FC,2,2,2,2,FINISHED,D,PL
+2022-23_Championship_Nor_Cov_03/09/2022,2022-23,,03/09/2022,Norwich City FC,Coventry City FC,3,0,3,0,FINISHED,H,Championship
+2023-24_Championship_Ips_Hul_03/10/2023,2023-24,,03/10/2023,Ipswich Town FC,Hull City AFC,3,0,3,0,FINISHED,H,Championship
+2021-22_Championship_Wes_Hul_03/11/2021,2021-22,,03/11/2021,West Bromwich Albion FC,Hull City AFC,1,0,1,0,FINISHED,H,Championship
+2014-15_PL_Eve_Hul_03/12/14,2014-15,,03/12/14,Everton FC,Hull City AFC,1,1,1,1,FINISHED,D,PL
+2024-25_PL_Ips_Cry_03/12/2024,2024-25,,03/12/2024,Ipswich Town FC,Crystal Palace FC,0,1,0,1,FINISHED,A,PL
+2024-25_Championship_Hul_Lee_04/01/2025,2024-25,,04/01/2025,Hull City AFC,Leeds United FC,3,3,3,3,FINISHED,D,Championship
+2024-25_Championship_Nor_Cov_04/01/2025,2024-25,,04/01/2025,Norwich City FC,Coventry City FC,2,1,2,1,FINISHED,H,Championship
+2025-26_Championship_Bir_Cov_04/01/2026,2025-26,,04/01/2026,Birmingham City FC,Coventry City FC,3,2,3,2,FINISHED,H,Championship
+2016-17_PL_Hul_Liv_04/02/17,2016-17,,04/02/17,Hull City AFC,Liverpool FC,2,0,2,0,FINISHED,H,PL
+2022-23_Championship_Hul_Car_04/02/2023,2022-23,,04/02/2023,Hull City AFC,Cardiff City FC,1,0,1,0,FINISHED,H,Championship
+2016-17_PL_Lei_Hul_04/03/17,2016-17,,04/03/17,Leicester City FC,Hull City AFC,3,1,3,1,FINISHED,H,PL
+2022-23_Championship_Hud_Cov_04/03/2023,2022-23,,04/03/2023,Huddersfield Town AFC,Coventry City FC,0,4,0,4,FINISHED,A,Championship
+2024-25_Championship_Hul_Ply_04/03/2025,2024-25,,04/03/2025,Hull City AFC,Plymouth,2,0,2,0,FINISHED,H,Championship
+2014-15_PL_Swa_Hul_04/04/15,2014-15,,04/04/15,Swansea City AFC,Hull City AFC,3,1,3,1,FINISHED,H,PL
+2014-15_PL_Hul_Ars_04/05/15,2014-15,,04/05/15,Hull City AFC,Arsenal FC,1,3,1,3,FINISHED,A,PL
+2023-24_Championship_Ply_Hul_04/05/2024,2023-24,,04/05/2024,Plymouth,Hull City AFC,1,0,1,0,FINISHED,H,Championship
+2023-24_Championship_Cov_Que_04/05/2024,2023-24,,04/05/2024,Coventry City FC,Queens Park Rangers FC,1,2,1,2,FINISHED,A,Championship
+2023-24_Championship_Ips_Hud_04/05/2024,2023-24,,04/05/2024,Ipswich Town FC,Huddersfield Town AFC,2,0,2,0,FINISHED,H,Championship
+2022-23_Championship_Hul_She_04/09/2022,2022-23,,04/09/2022,Hull City AFC,Sheffield United FC,0,2,0,2,FINISHED,A,Championship
+2014-15_PL_Hul_Cry_04/10/14,2014-15,,04/10/14,Hull City AFC,Crystal Palace FC,2,0,2,0,FINISHED,H,PL
+2022-23_Championship_Bri_Cov_04/10/2022,2022-23,,04/10/2022,Bristol City FC,Coventry City FC,0,0,0,0,FINISHED,D,Championship
+2023-24_Championship_Cov_Bla_04/10/2023,2023-24,,04/10/2023,Coventry City FC,Blackburn Rovers FC,1,0,1,0,FINISHED,H,Championship
+2025-26_Championship_She_Cov_04/10/2025,2025-26,,04/10/2025,Sheffield Wednesday FC,Coventry City FC,0,5,0,5,FINISHED,A,Championship
+2025-26_Championship_Hul_She_04/10/2025,2025-26,,04/10/2025,Hull City AFC,Sheffield United FC,1,0,1,0,FINISHED,H,Championship
+2020-21_Championship_Not_Cov_04/11/2020,2020-21,,04/11/2020,Nottingham Forest FC,Coventry City FC,2,1,2,1,FINISHED,H,Championship
+2023-24_Championship_Bir_Ips_04/11/2023,2023-24,,04/11/2023,Birmingham City FC,Ipswich Town FC,2,2,2,2,FINISHED,D,Championship
+2023-24_Championship_Wes_Hul_04/11/2023,2023-24,,04/11/2023,West Bromwich Albion FC,Hull City AFC,3,1,3,1,FINISHED,H,Championship
+2023-24_Championship_Pre_Cov_04/11/2023,2023-24,,04/11/2023,Preston North End FC,Coventry City FC,3,2,3,2,FINISHED,H,Championship
+2025-26_Championship_Der_Hul_04/11/2025,2025-26,,04/11/2025,Derby County FC,Hull City AFC,2,1,2,1,FINISHED,H,Championship
+2025-26_Championship_Ips_Wat_04/11/2025,2025-26,,04/11/2025,Ipswich Town FC,Watford FC,1,1,1,1,FINISHED,D,Championship
+2025-26_Championship_Cov_She_04/11/2025,2025-26,,04/11/2025,Coventry City FC,Sheffield United FC,3,1,3,1,FINISHED,H,Championship
+2013-14_PL_Ars_Hul_04/12/13,2013-14,,04/12/13,Arsenal FC,Hull City AFC,2,0,2,0,FINISHED,H,PL
+2021-22_Championship_Cov_Wes_04/12/2021,2021-22,,04/12/2021,Coventry City FC,West Bromwich Albion FC,1,2,1,2,FINISHED,A,Championship
+2021-22_Championship_Rea_Hul_04/12/2021,2021-22,,04/12/2021,Reading FC,Hull City AFC,1,1,1,1,FINISHED,D,Championship
+2024-25_PL_Ful_Ips_05/01/2025,2024-25,,05/01/2025,Fulham FC,Ipswich Town FC,2,2,2,2,FINISHED,D,PL
+2021-22_Championship_Hul_Pre_05/02/2022,2021-22,,05/02/2022,Hull City AFC,Preston North End FC,0,1,0,1,FINISHED,A,Championship
+2024-25_Championship_Cov_Lee_05/02/2025,2024-25,,05/02/2025,Coventry City FC,Leeds United FC,0,2,0,2,FINISHED,A,Championship
+2021-22_Championship_Hul_Wes_05/03/2022,2021-22,,05/03/2022,Hull City AFC,West Bromwich Albion FC,0,2,0,2,FINISHED,A,Championship
+2021-22_Championship_Swa_Cov_05/03/2022,2021-22,,05/03/2022,Swansea City AFC,Coventry City FC,3,1,3,1,FINISHED,H,Championship
+2023-24_Championship_Cov_Rot_05/03/2024,2023-24,,05/03/2024,Coventry City FC,Rotherham United FC,5,0,5,0,FINISHED,H,Championship
+2023-24_Championship_Hul_Bir_05/03/2024,2023-24,,05/03/2024,Hull City AFC,Birmingham City FC,1,1,1,1,FINISHED,D,Championship
+2023-24_Championship_Ips_Bri_05/03/2024,2023-24,,05/03/2024,Ipswich Town FC,Bristol City FC,3,2,3,2,FINISHED,H,Championship
+2013-14_PL_Hul_Swa_05/04/14,2013-14,,05/04/14,Hull City AFC,Swansea City AFC,1,0,1,0,FINISHED,H,PL
+2016-17_PL_Hul_Mid_05/04/17,2016-17,,05/04/17,Hull City AFC,Middlesbrough FC,4,2,4,2,FINISHED,H,PL
+2020-21_Championship_Cov_Bri_05/04/2021,2020-21,,05/04/2021,Coventry City FC,Bristol City FC,3,1,3,1,FINISHED,H,Championship
+2024-25_Championship_Cov_Bur_05/04/2025,2024-25,,05/04/2025,Coventry City FC,Burnley FC,1,2,1,2,FINISHED,A,Championship
+2024-25_Championship_She_Hul_05/04/2025,2024-25,,05/04/2025,Sheffield Wednesday FC,Hull City AFC,0,1,0,1,FINISHED,A,Championship
+2024-25_PL_Ips_Wol_05/04/2025,2024-25,,05/04/2025,Ipswich Town FC,Wolverhampton Wanderers FC,1,2,1,2,FINISHED,A,PL
+2023-24_Championship_Nor_Hul_05/08/2023,2023-24,,05/08/2023,Norwich City FC,Hull City AFC,2,1,2,1,FINISHED,H,Championship
+2013-14_PL_Hul_Ast_05/10/13,2013-14,,05/10/13,Hull City AFC,Aston Villa FC,0,0,0,0,FINISHED,D,PL
+2022-23_Championship_Hul_Wig_05/10/2022,2022-23,,05/10/2022,Hull City AFC,Wigan Athletic FC,2,1,2,1,FINISHED,H,Championship
+2024-25_Championship_Nor_Hul_05/10/2024,2024-25,,05/10/2024,Norwich City FC,Hull City AFC,4,0,4,0,FINISHED,H,Championship
+2024-25_Championship_Cov_She_05/10/2024,2024-25,,05/10/2024,Coventry City FC,Sheffield Wednesday FC,1,2,1,2,FINISHED,A,Championship
+2024-25_PL_Wes_Ips_05/10/2024,2024-25,,05/10/2024,West Ham United FC,Ipswich Town FC,4,1,4,1,FINISHED,H,PL
+2025-26_Championship_Ips_Nor_05/10/2025,2025-26,,05/10/2025,Ipswich Town FC,Norwich City FC,3,1,3,1,FINISHED,H,Championship
+2022-23_Championship_Mil_Hul_05/11/2022,2022-23,,05/11/2022,Millwall FC,Hull City AFC,0,0,0,0,FINISHED,D,Championship
+2022-23_Championship_Wat_Cov_05/11/2022,2022-23,,05/11/2022,Watford FC,Coventry City FC,0,1,0,1,FINISHED,A,Championship
+2024-25_Championship_Oxf_Hul_05/11/2024,2024-25,,05/11/2024,Oxford,Hull City AFC,1,0,1,0,FINISHED,H,Championship
+2016-17_PL_Mid_Hul_05/12/16,2016-17,,05/12/16,Middlesbrough FC,Hull City AFC,1,0,1,0,FINISHED,H,PL
+2020-21_Championship_Cov_Rot_05/12/2020,2020-21,,05/12/2020,Coventry City FC,Rotherham United FC,3,1,3,1,FINISHED,H,Championship
+2025-26_Championship_Hul_Mid_05/12/2025,2025-26,,05/12/2025,Hull City AFC,Middlesbrough FC,1,4,1,4,FINISHED,A,Championship
+2020-21_Championship_Cov_Wat_06/02/2021,2020-21,,06/02/2021,Coventry City FC,Watford FC,0,0,0,0,FINISHED,D,Championship
+2020-21_Championship_Cov_Der_06/03/2021,2020-21,,06/03/2021,Coventry City FC,Derby County FC,1,0,1,0,FINISHED,H,Championship
+2021-22_Championship_Not_Cov_06/04/2022,2021-22,,06/04/2022,Nottingham Forest FC,Coventry City FC,2,0,2,0,FINISHED,H,Championship
+2023-24_Championship_Cov_Lee_06/04/2024,2023-24,,06/04/2024,Coventry City FC,Leeds United FC,2,1,2,1,FINISHED,H,Championship
+2023-24_Championship_Car_Hul_06/04/2024,2023-24,,06/04/2024,Cardiff City FC,Hull City AFC,1,3,1,3,FINISHED,A,Championship
+2023-24_Championship_Nor_Ips_06/04/2024,2023-24,,06/04/2024,Norwich City FC,Ipswich Town FC,1,0,1,0,FINISHED,H,Championship
+2025-26_Championship_Ips_Bir_06/04/2026,2025-26,,06/04/2026,Ipswich Town FC,Birmingham City FC,2,1,2,1,FINISHED,H,Championship
+2025-26_Championship_Hul_Cov_06/04/2026,2025-26,,06/04/2026,Hull City AFC,Coventry City FC,0,0,0,0,FINISHED,D,Championship
+2013-14_PL_Man_Hul_06/05/14,2013-14,,06/05/14,Manchester United FC,Hull City AFC,3,1,3,1,FINISHED,H,PL
+2016-17_PL_Hul_Sun_06/05/17,2016-17,,06/05/17,Hull City AFC,Sunderland AFC,0,2,0,2,FINISHED,A,PL
+2022-23_Championship_Pre_Hul_06/08/2022,2022-23,,06/08/2022,Preston North End FC,Hull City AFC,0,0,0,0,FINISHED,D,Championship
+2023-24_Championship_Lei_Cov_06/08/2023,2023-24,,06/08/2023,Leicester City FC,Coventry City FC,2,1,2,1,FINISHED,H,Championship
+2023-24_Championship_Sun_Ips_06/08/2023,2023-24,,06/08/2023,Sunderland AFC,Ipswich Town FC,1,2,1,2,FINISHED,A,Championship
+2016-17_PL_Hul_Sou_06/11/16,2016-17,,06/11/16,Hull City AFC,Southampton FC,2,1,2,1,FINISHED,H,PL
+2021-22_Championship_Cov_Bri_06/11/2021,2021-22,,06/11/2021,Coventry City FC,Bristol City FC,3,2,3,2,FINISHED,H,Championship
+2021-22_Championship_Bar_Hul_06/11/2021,2021-22,,06/11/2021,Barnsley FC,Hull City AFC,0,2,0,2,FINISHED,A,Championship
+2024-25_Championship_Cov_Der_06/11/2024,2024-25,,06/11/2024,Coventry City FC,Derby County FC,1,2,1,2,FINISHED,A,Championship
+2014-15_PL_Hul_Wes_06/12/14,2014-15,,06/12/14,Hull City AFC,West Bromwich Albion FC,0,0,0,0,FINISHED,D,PL
+2025-26_Championship_Ips_Cov_06/12/2025,2025-26,,06/12/2025,Ipswich Town FC,Coventry City FC,3,0,3,0,FINISHED,H,Championship
+2014-15_PL_Man_Hul_07/02/15,2014-15,,07/02/15,Manchester City FC,Hull City AFC,1,1,1,1,FINISHED,D,PL
+2025-26_Championship_Hul_Bri_07/02/2026,2025-26,,07/02/2026,Hull City AFC,Bristol City FC,2,3,2,3,FINISHED,A,Championship
+2025-26_Championship_Cov_Oxf_07/02/2026,2025-26,,07/02/2026,Coventry City FC,Oxford,0,0,0,0,FINISHED,D,Championship
+2025-26_Championship_Der_Ips_07/02/2026,2025-26,,07/02/2026,Derby County FC,Ipswich Town FC,1,2,1,2,FINISHED,A,Championship
+2025-26_Championship_Ips_Lei_07/03/2026,2025-26,,07/03/2026,Ipswich Town FC,Leicester City FC,1,1,1,1,FINISHED,D,Championship
+2025-26_Championship_Hul_Mil_07/03/2026,2025-26,,07/03/2026,Hull City AFC,Millwall FC,1,3,1,3,FINISHED,A,Championship
+2025-26_Championship_Bri_Cov_07/03/2026,2025-26,,07/03/2026,Bristol City FC,Coventry City FC,0,2,0,2,FINISHED,A,Championship
+2022-23_Championship_Swa_Cov_07/04/2023,2022-23,,07/04/2023,Swansea City AFC,Coventry City FC,0,0,0,0,FINISHED,D,Championship
+2022-23_Championship_Sun_Hul_07/04/2023,2022-23,,07/04/2023,Sunderland AFC,Hull City AFC,4,4,4,4,FINISHED,D,Championship
+2021-22_Championship_Sto_Cov_07/05/2022,2021-22,,07/05/2022,Stoke City FC,Coventry City FC,1,1,1,1,FINISHED,D,Championship
+2021-22_Championship_Hul_Not_07/05/2022,2021-22,,07/05/2022,Hull City AFC,Nottingham Forest FC,1,1,1,1,FINISHED,D,Championship
+2021-22_Championship_Pre_Hul_07/08/2021,2021-22,,07/08/2021,Preston North End FC,Hull City AFC,1,4,1,4,FINISHED,A,Championship
+2023-24_Championship_Ips_Pre_07/10/2023,2023-24,,07/10/2023,Ipswich Town FC,Preston North End FC,4,2,4,2,FINISHED,H,Championship
+2023-24_Championship_Mil_Hul_07/10/2023,2023-24,,07/10/2023,Millwall FC,Hull City AFC,2,2,2,2,FINISHED,D,Championship
+2023-24_Championship_Cov_Nor_07/10/2023,2023-24,,07/10/2023,Coventry City FC,Norwich City FC,1,1,1,1,FINISHED,D,Championship
+2020-21_Championship_Wat_Cov_07/11/2020,2020-21,,07/11/2020,Watford FC,Coventry City FC,3,2,3,2,FINISHED,H,Championship
+2023-24_Championship_Rot_Ips_07/11/2023,2023-24,,07/11/2023,Rotherham United FC,Ipswich Town FC,2,2,2,2,FINISHED,D,Championship
+2024-25_Championship_Hul_Bla_07/12/2024,2024-25,,07/12/2024,Hull City AFC,Blackburn Rovers FC,0,1,0,1,FINISHED,A,Championship
+2024-25_Championship_Mil_Cov_07/12/2024,2024-25,,07/12/2024,Millwall FC,Coventry City FC,0,1,0,1,FINISHED,A,Championship
+2013-14_PL_Sun_Hul_08/02/14,2013-14,,08/02/14,Sunderland AFC,Hull City AFC,0,2,0,2,FINISHED,A,PL
+2021-22_Championship_Cov_Bla_08/02/2022,2021-22,,08/02/2022,Coventry City FC,Blackpool FC,1,1,1,1,FINISHED,D,Championship
+2021-22_Championship_Der_Hul_08/02/2022,2021-22,,08/02/2022,Derby County FC,Hull City AFC,3,1,3,1,FINISHED,H,Championship
+2021-22_Championship_Cov_Lut_08/03/2022,2021-22,,08/03/2022,Coventry City FC,Luton Town FC,0,1,0,1,FINISHED,A,Championship
+2024-25_PL_Cry_Ips_08/03/2025,2024-25,,08/03/2025,Crystal Palace FC,Ipswich Town FC,1,0,1,0,FINISHED,H,PL
+2024-25_Championship_Bri_Hul_08/03/2025,2024-25,,08/03/2025,Bristol City FC,Hull City AFC,1,1,1,1,FINISHED,D,Championship
+2024-25_Championship_Cov_Sto_08/03/2025,2024-25,,08/03/2025,Coventry City FC,Stoke City FC,3,2,3,2,FINISHED,H,Championship
+2016-17_PL_Man_Hul_08/04/17,2016-17,,08/04/17,Manchester City FC,Hull City AFC,3,1,3,1,FINISHED,H,PL
+2024-25_Championship_Wat_Hul_08/04/2025,2024-25,,08/04/2025,Watford FC,Hull City AFC,1,0,1,0,FINISHED,H,Championship
+2020-21_Championship_Cov_Mil_08/05/2021,2020-21,,08/05/2021,Coventry City FC,Millwall FC,6,1,6,1,FINISHED,H,Championship
+2022-23_Championship_Lut_Hul_08/05/2023,2022-23,,08/05/2023,Luton Town FC,Hull City AFC,0,0,0,0,FINISHED,D,Championship
+2022-23_Championship_Mid_Cov_08/05/2023,2022-23,,08/05/2023,Middlesbrough FC,Coventry City FC,1,1,1,1,FINISHED,D,Championship
+2021-22_Championship_Cov_Not_08/08/2021,2021-22,,08/08/2021,Coventry City FC,Nottingham Forest FC,2,1,2,1,FINISHED,H,Championship
+2025-26_Championship_Bir_Ips_08/08/2025,2025-26,,08/08/2025,Birmingham City FC,Ipswich Town FC,1,1,1,1,FINISHED,D,Championship
+2022-23_Championship_Cov_Bur_08/10/2022,2022-23,,08/10/2022,Coventry City FC,Burnley FC,0,1,0,1,FINISHED,A,Championship
+2014-15_PL_Bur_Hul_08/11/14,2014-15,,08/11/14,Burnley FC,Hull City AFC,1,0,1,0,FINISHED,H,PL
+2022-23_Championship_Cov_Wig_08/11/2022,2022-23,,08/11/2022,Coventry City FC,Wigan Athletic FC,2,0,2,0,FINISHED,H,Championship
+2022-23_Championship_Car_Hul_08/11/2022,2022-23,,08/11/2022,Cardiff City FC,Hull City AFC,2,3,2,3,FINISHED,A,Championship
+2025-26_Championship_Sto_Cov_08/11/2025,2025-26,,08/11/2025,Stoke City FC,Coventry City FC,0,1,0,1,FINISHED,A,Championship
+2025-26_Championship_Swa_Ips_08/11/2025,2025-26,,08/11/2025,Swansea City AFC,Ipswich Town FC,1,4,1,4,FINISHED,A,Championship
+2025-26_Championship_Hul_Por_08/11/2025,2025-26,,08/11/2025,Hull City AFC,Portsmouth,3,2,3,2,FINISHED,H,Championship
+2020-21_Championship_Cov_Lut_08/12/2020,2020-21,,08/12/2020,Coventry City FC,Luton Town FC,0,0,0,0,FINISHED,D,Championship
+2023-24_Championship_Cov_Bir_08/12/2023,2023-24,,08/12/2023,Coventry City FC,Birmingham City FC,2,0,2,0,FINISHED,H,Championship
+2024-25_PL_Ips_AFC_08/12/2024,2024-25,,08/12/2024,Ipswich Town FC,AFC Bournemouth,1,2,1,2,FINISHED,A,PL
+2023-24_Championship_Car_Ips_09/03/2024,2023-24,,09/03/2024,Cardiff City FC,Ipswich Town FC,2,1,2,1,FINISHED,H,Championship
+2023-24_Championship_Wat_Cov_09/03/2024,2023-24,,09/03/2024,Watford FC,Coventry City FC,1,2,1,2,FINISHED,A,Championship
+2023-24_Championship_Hul_Lei_09/03/2024,2023-24,,09/03/2024,Hull City AFC,Leicester City FC,2,2,2,2,FINISHED,D,Championship
+2021-22_Championship_Mid_Hul_09/04/2022,2021-22,,09/04/2022,Middlesbrough FC,Hull City AFC,0,1,0,1,FINISHED,A,Championship
+2023-24_Championship_Sou_Cov_09/04/2024,2023-24,,09/04/2024,Southampton FC,Coventry City FC,2,1,2,1,FINISHED,H,Championship
+2024-25_Championship_Cov_Por_09/04/2025,2024-25,,09/04/2025,Coventry City FC,Portsmouth,1,0,1,0,FINISHED,H,Championship
+2014-15_PL_Hul_Bur_09/05/15,2014-15,,09/05/15,Hull City AFC,Burnley FC,0,1,0,1,FINISHED,A,PL
+2025-26_Championship_Cov_Hul_09/08/2025,2025-26,,09/08/2025,Coventry City FC,Hull City AFC,0,0,0,0,FINISHED,D,Championship
+2022-23_Championship_Hud_Hul_09/10/2022,2022-23,,09/10/2022,Huddersfield Town AFC,Hull City AFC,2,0,2,0,FINISHED,H,Championship
+2013-14_PL_Sou_Hul_09/11/13,2013-14,,09/11/13,Southampton FC,Hull City AFC,4,1,4,1,FINISHED,H,PL
+2024-25_Championship_Sun_Cov_09/11/2024,2024-25,,09/11/2024,Sunderland AFC,Coventry City FC,2,2,2,2,FINISHED,D,Championship
+2013-14_PL_Swa_Hul_09/12/13,2013-14,,09/12/13,Swansea City AFC,Hull City AFC,1,1,1,1,FINISHED,D,PL
+2023-24_Championship_Mid_Ips_09/12/2023,2023-24,,09/12/2023,Middlesbrough FC,Ipswich Town FC,0,2,0,2,FINISHED,A,Championship
+2023-24_Championship_Que_Hul_09/12/2023,2023-24,,09/12/2023,Queens Park Rangers FC,Hull City AFC,2,0,2,0,FINISHED,H,Championship
+2025-26_Championship_Pre_Cov_09/12/2025,2025-26,,09/12/2025,Preston North End FC,Coventry City FC,1,1,1,1,FINISHED,D,Championship
+2014-15_PL_Wes_Hul_10/01/15,2014-15,,10/01/15,West Bromwich Albion FC,Hull City AFC,1,0,1,0,FINISHED,H,PL
+2014-15_PL_Hul_Ast_10/02/15,2014-15,,10/02/15,Hull City AFC,Aston Villa FC,2,0,2,0,FINISHED,H,PL
+2023-24_Championship_Hul_Swa_10/02/2024,2023-24,,10/02/2024,Hull City AFC,Swansea City AFC,0,1,0,1,FINISHED,A,Championship
+2023-24_Championship_Ips_Wes_10/02/2024,2023-24,,10/02/2024,Ipswich Town FC,West Bromwich Albion FC,2,2,2,2,FINISHED,D,Championship
+2025-26_Championship_Sto_Ips_10/03/2026,2025-26,,10/03/2026,Stoke City FC,Ipswich Town FC,3,3,3,3,FINISHED,D,Championship
+2025-26_Championship_Wre_Hul_10/03/2026,2025-26,,10/03/2026,Wrexham AFC,Hull City AFC,1,2,1,2,FINISHED,A,Championship
+2020-21_Championship_AFC_Cov_10/04/2021,2020-21,,10/04/2021,AFC Bournemouth,Coventry City FC,4,1,4,1,FINISHED,H,Championship
+2021-22_Championship_Ful_Cov_10/04/2022,2021-22,,10/04/2022,Fulham FC,Coventry City FC,1,3,1,3,FINISHED,A,Championship
+2022-23_Championship_Cov_Wat_10/04/2023,2022-23,,10/04/2023,Coventry City FC,Watford FC,2,2,2,2,FINISHED,D,Championship
+2022-23_Championship_Hul_Mil_10/04/2023,2022-23,,10/04/2023,Hull City AFC,Millwall FC,1,0,1,0,FINISHED,H,Championship
+2023-24_Championship_Ips_Wat_10/04/2024,2023-24,,10/04/2024,Ipswich Town FC,Watford FC,0,0,0,0,FINISHED,D,Championship
+2023-24_Championship_Hul_Mid_10/04/2024,2023-24,,10/04/2024,Hull City AFC,Middlesbrough FC,2,2,2,2,FINISHED,D,Championship
+2024-25_PL_Ips_Bre_10/05/2025,2024-25,,10/05/2025,Ipswich Town FC,Brentford FC,0,1,0,1,FINISHED,A,PL
+2024-25_Championship_Hul_Bri_10/08/2024,2024-25,,10/08/2024,Hull City AFC,Bristol City FC,1,1,1,1,FINISHED,D,Championship
+2024-25_Championship_Sto_Cov_10/08/2024,2024-25,,10/08/2024,Stoke City FC,Coventry City FC,1,0,1,0,FINISHED,H,Championship
+2016-17_PL_Bur_Hul_10/09/16,2016-17,,10/09/16,Burnley FC,Hull City AFC,1,1,1,1,FINISHED,D,PL
+2024-25_Championship_Hul_Wes_10/11/2024,2024-25,,10/11/2024,Hull City AFC,West Bromwich Albion FC,1,2,1,2,FINISHED,A,Championship
+2024-25_PL_Tot_Ips_10/11/2024,2024-25,,10/11/2024,Tottenham Hotspur FC,Ipswich Town FC,1,2,1,2,FINISHED,A,PL
+2016-17_PL_Hul_Cry_10/12/16,2016-17,,10/12/16,Hull City AFC,Crystal Palace FC,3,3,3,3,FINISHED,D,PL
+2022-23_Championship_Rea_Cov_10/12/2022,2022-23,,10/12/2022,Reading FC,Coventry City FC,1,0,1,0,FINISHED,H,Championship
+2025-26_Championship_Ips_Sto_10/12/2025,2025-26,,10/12/2025,Ipswich Town FC,Stoke City FC,1,0,1,0,FINISHED,H,Championship
+2025-26_Championship_Hul_Wre_10/12/2025,2025-26,,10/12/2025,Hull City AFC,Wrexham AFC,2,0,2,0,FINISHED,H,Championship
+2013-14_PL_Hul_Che_11/01/14,2013-14,,11/01/14,Hull City AFC,Chelsea FC,0,2,0,2,FINISHED,A,PL
+2013-14_PL_Hul_Sou_11/02/14,2013-14,,11/02/14,Hull City AFC,Southampton FC,0,1,0,1,FINISHED,A,PL
+2016-17_PL_Ars_Hul_11/02/17,2016-17,,11/02/17,Arsenal FC,Hull City AFC,2,0,2,0,FINISHED,H,PL
+2022-23_Championship_Sto_Hul_11/02/2023,2022-23,,11/02/2023,Stoke City FC,Hull City AFC,0,0,0,0,FINISHED,D,Championship
+2022-23_Championship_Cov_Lut_11/02/2023,2022-23,,11/02/2023,Coventry City FC,Luton Town FC,1,1,1,1,FINISHED,D,Championship
+2023-24_Championship_Cov_Mil_11/02/2024,2023-24,,11/02/2024,Coventry City FC,Millwall FC,2,1,2,1,FINISHED,H,Championship
+2024-25_Championship_Cov_Que_11/02/2025,2024-25,,11/02/2025,Coventry City FC,Queens Park Rangers FC,1,0,1,0,FINISHED,H,Championship
+2016-17_PL_Hul_Swa_11/03/17,2016-17,,11/03/17,Hull City AFC,Swansea City AFC,2,1,2,1,FINISHED,H,PL
+2022-23_Championship_Cov_Hul_11/03/2023,2022-23,,11/03/2023,Coventry City FC,Hull City AFC,1,1,1,1,FINISHED,D,Championship
+2024-25_Championship_Der_Cov_11/03/2025,2024-25,,11/03/2025,Derby County FC,Coventry City FC,2,0,2,0,FINISHED,H,Championship
+2025-26_Championship_Cov_Pre_11/03/2026,2025-26,,11/03/2026,Coventry City FC,Preston North End FC,3,0,3,0,FINISHED,H,Championship
+2014-15_PL_Sou_Hul_11/04/15,2014-15,,11/04/15,Southampton FC,Hull City AFC,2,0,2,0,FINISHED,H,PL
+2025-26_Championship_Cov_She_11/04/2026,2025-26,,11/04/2026,Coventry City FC,Sheffield Wednesday FC,0,0,0,0,FINISHED,D,Championship
+2025-26_Championship_Nor_Ips_11/04/2026,2025-26,,11/04/2026,Norwich City FC,Ipswich Town FC,0,2,0,2,FINISHED,A,Championship
+2025-26_Championship_She_Hul_11/04/2026,2025-26,,11/04/2026,Sheffield United FC,Hull City AFC,2,1,2,1,FINISHED,H,Championship
+2013-14_PL_Hul_Eve_11/05/14,2013-14,,11/05/14,Hull City AFC,Everton FC,0,2,0,2,FINISHED,A,PL
+2021-22_Championship_Swa_Hul_11/09/2021,2021-22,,11/09/2021,Swansea City AFC,Hull City AFC,0,0,0,0,FINISHED,D,Championship
+2021-22_Championship_Cov_Mid_11/09/2021,2021-22,,11/09/2021,Coventry City FC,Middlesbrough FC,2,0,2,0,FINISHED,H,Championship
+2023-24_Championship_Ips_Swa_11/11/2023,2023-24,,11/11/2023,Ipswich Town FC,Swansea City AFC,3,2,3,2,FINISHED,H,Championship
+2023-24_Championship_Cov_Sto_11/11/2023,2023-24,,11/11/2023,Coventry City FC,Stoke City FC,0,0,0,0,FINISHED,D,Championship
+2023-24_Championship_Hul_Hud_11/11/2023,2023-24,,11/11/2023,Hull City AFC,Huddersfield Town AFC,1,0,1,0,FINISHED,H,Championship
+2021-22_Championship_Hud_Cov_11/12/2021,2021-22,,11/12/2021,Huddersfield Town AFC,Coventry City FC,1,1,1,1,FINISHED,D,Championship
+2021-22_Championship_Hul_Bri_11/12/2021,2021-22,,11/12/2021,Hull City AFC,Bristol City FC,2,2,2,2,FINISHED,D,Championship
+2022-23_Championship_Wat_Hul_11/12/2022,2022-23,,11/12/2022,Watford FC,Hull City AFC,0,0,0,0,FINISHED,D,Championship
+2024-25_Championship_Hul_Wat_11/12/2024,2024-25,,11/12/2024,Hull City AFC,Watford FC,1,1,1,1,FINISHED,D,Championship
+2024-25_Championship_Wes_Cov_11/12/2024,2024-25,,11/12/2024,West Bromwich Albion FC,Coventry City FC,2,0,2,0,FINISHED,H,Championship
+2023-24_Championship_Hul_Nor_12/01/2024,2023-24,,12/01/2024,Hull City AFC,Norwich City FC,1,2,1,2,FINISHED,A,Championship
+2021-22_Championship_Hul_Ful_12/02/2022,2021-22,,12/02/2022,Hull City AFC,Fulham FC,0,1,0,1,FINISHED,A,Championship
+2021-22_Championship_Rea_Cov_12/02/2022,2021-22,,12/02/2022,Reading FC,Coventry City FC,2,3,2,3,FINISHED,A,Championship
+2024-25_Championship_Bur_Hul_12/02/2025,2024-25,,12/02/2025,Burnley FC,Hull City AFC,2,0,2,0,FINISHED,H,Championship
+2021-22_Championship_Cov_She_12/03/2022,2021-22,,12/03/2022,Coventry City FC,Sheffield United FC,4,1,4,1,FINISHED,H,Championship
+2021-22_Championship_Bir_Hul_12/03/2022,2021-22,,12/03/2022,Birmingham City FC,Hull City AFC,0,0,0,0,FINISHED,D,Championship
+2024-25_Championship_Hul_Oxf_12/03/2025,2024-25,,12/03/2025,Hull City AFC,Oxford,2,1,2,1,FINISHED,H,Championship
+2023-24_Championship_Cov_Mid_12/08/2023,2023-24,,12/08/2023,Coventry City FC,Middlesbrough FC,3,0,3,0,FINISHED,H,Championship
+2023-24_Championship_Hul_She_12/08/2023,2023-24,,12/08/2023,Hull City AFC,Sheffield Wednesday FC,4,2,4,2,FINISHED,H,Championship
+2023-24_Championship_Ips_Sto_12/08/2023,2023-24,,12/08/2023,Ipswich Town FC,Stoke City FC,2,0,2,0,FINISHED,H,Championship
+2020-21_Championship_Bri_Cov_12/09/2020,2020-21,,12/09/2020,Bristol City FC,Coventry City FC,2,1,2,1,FINISHED,H,Championship
+2025-26_Championship_Ips_She_12/09/2025,2025-26,,12/09/2025,Ipswich Town FC,Sheffield United FC,5,0,5,0,FINISHED,H,Championship
+2022-23_Championship_Cov_Que_12/11/2022,2022-23,,12/11/2022,Coventry City FC,Queens Park Rangers FC,2,0,2,0,FINISHED,H,Championship
+2022-23_Championship_Hul_Rea_12/11/2022,2022-23,,12/11/2022,Hull City AFC,Reading FC,1,2,1,2,FINISHED,A,Championship
+2020-21_Championship_Wyc_Cov_12/12/2020,2020-21,,12/12/2020,Wycombe,Coventry City FC,1,2,1,2,FINISHED,A,Championship
+2023-24_Championship_Wat_Ips_12/12/2023,2023-24,,12/12/2023,Watford FC,Ipswich Town FC,1,2,1,2,FINISHED,A,Championship
+2023-24_Championship_Cov_Lei_13/01/2024,2023-24,,13/01/2024,Coventry City FC,Leicester City FC,3,1,3,1,FINISHED,H,Championship
+2023-24_Championship_Ips_Sun_13/01/2024,2023-24,,13/01/2024,Ipswich Town FC,Sunderland AFC,2,1,2,1,FINISHED,H,Championship
+2020-21_Championship_Car_Cov_13/02/2021,2020-21,,13/02/2021,Cardiff City FC,Coventry City FC,3,1,3,1,FINISHED,H,Championship
+2023-24_Championship_Rot_Hul_13/02/2024,2023-24,,13/02/2024,Rotherham United FC,Hull City AFC,1,2,1,2,FINISHED,A,Championship
+2023-24_Championship_Bir_Cov_13/04/2024,2023-24,,13/04/2024,Birmingham City FC,Coventry City FC,3,0,3,0,FINISHED,H,Championship
+2023-24_Championship_Hul_Que_13/04/2024,2023-24,,13/04/2024,Hull City AFC,Queens Park Rangers FC,3,0,3,0,FINISHED,H,Championship
+2023-24_Championship_Ips_Mid_13/04/2024,2023-24,,13/04/2024,Ipswich Town FC,Middlesbrough FC,1,1,1,1,FINISHED,D,Championship
+2024-25_PL_Che_Ips_13/04/2025,2024-25,,13/04/2025,Chelsea FC,Ipswich Town FC,2,2,2,2,FINISHED,D,PL
+2016-17_PL_Hul_Lei_13/08/16,2016-17,,13/08/16,Hull City AFC,Leicester City FC,2,1,2,1,FINISHED,H,PL
+2022-23_Championship_Hul_Nor_13/08/2022,2022-23,,13/08/2022,Hull City AFC,Norwich City FC,2,1,2,1,FINISHED,H,Championship
+2022-23_Championship_Mil_Cov_13/08/2022,2022-23,,13/08/2022,Millwall FC,Coventry City FC,3,2,3,2,FINISHED,H,Championship
+2022-23_Championship_Hul_Sto_13/09/2022,2022-23,,13/09/2022,Hull City AFC,Stoke City FC,0,3,0,3,FINISHED,A,Championship
+2024-25_Championship_Hul_She_13/09/2024,2024-25,,13/09/2024,Hull City AFC,Sheffield United FC,0,2,0,2,FINISHED,A,Championship
+2025-26_Championship_Swa_Hul_13/09/2025,2025-26,,13/09/2025,Swansea City AFC,Hull City AFC,2,2,2,2,FINISHED,D,Championship
+2025-26_Championship_Cov_Nor_13/09/2025,2025-26,,13/09/2025,Coventry City FC,Norwich City FC,1,1,1,1,FINISHED,D,Championship
+2014-15_PL_Che_Hul_13/12/14,2014-15,,13/12/14,Chelsea FC,Hull City AFC,2,0,2,0,FINISHED,H,PL
+2023-24_Championship_Mid_Hul_13/12/2023,2023-24,,13/12/2023,Middlesbrough FC,Hull City AFC,1,2,1,2,FINISHED,A,Championship
+2023-24_Championship_Cov_Sou_13/12/2023,2023-24,,13/12/2023,Coventry City FC,Southampton FC,1,1,1,1,FINISHED,D,Championship
+2025-26_Championship_Mil_Hul_13/12/2025,2025-26,,13/12/2025,Millwall FC,Hull City AFC,1,3,1,3,FINISHED,A,Championship
+2025-26_Championship_Lei_Ips_13/12/2025,2025-26,,13/12/2025,Leicester City FC,Ipswich Town FC,3,1,3,1,FINISHED,H,Championship
+2025-26_Championship_Cov_Bri_13/12/2025,2025-26,,13/12/2025,Coventry City FC,Bristol City FC,1,0,1,0,FINISHED,H,Championship
+2016-17_PL_Hul_AFC_14/01/17,2016-17,,14/01/17,Hull City AFC,AFC Bournemouth,3,1,3,1,FINISHED,H,PL
+2022-23_Championship_Bur_Cov_14/01/2023,2022-23,,14/01/2023,Burnley FC,Coventry City FC,1,0,1,0,FINISHED,H,Championship
+2022-23_Championship_Hul_Hud_14/01/2023,2022-23,,14/01/2023,Hull City AFC,Huddersfield Town AFC,1,1,1,1,FINISHED,D,Championship
+2022-23_Championship_Nor_Hul_14/02/2023,2022-23,,14/02/2023,Norwich City FC,Hull City AFC,3,1,3,1,FINISHED,H,Championship
+2022-23_Championship_Cov_Mil_14/02/2023,2022-23,,14/02/2023,Coventry City FC,Millwall FC,1,0,1,0,FINISHED,H,Championship
+2023-24_Championship_Ply_Cov_14/02/2024,2023-24,,14/02/2024,Plymouth,Coventry City FC,2,2,2,2,FINISHED,D,Championship
+2023-24_Championship_Mil_Ips_14/02/2024,2023-24,,14/02/2024,Millwall FC,Ipswich Town FC,0,4,0,4,FINISHED,A,Championship
+2014-15_PL_Lei_Hul_14/03/15,2014-15,,14/03/15,Leicester City FC,Hull City AFC,0,0,0,0,FINISHED,D,PL
+2022-23_Championship_Wig_Cov_14/03/2023,2022-23,,14/03/2023,Wigan Athletic FC,Coventry City FC,1,1,1,1,FINISHED,D,Championship
+2025-26_Championship_Cov_Sou_14/03/2026,2025-26,,14/03/2026,Coventry City FC,Southampton FC,1,2,1,2,FINISHED,A,Championship
+2025-26_Championship_She_Ips_14/03/2026,2025-26,,14/03/2026,Sheffield Wednesday FC,Ipswich Town FC,0,2,0,2,FINISHED,A,Championship
+2025-26_Championship_Wes_Hul_14/03/2026,2025-26,,14/03/2026,West Bromwich Albion FC,Hull City AFC,3,0,3,0,FINISHED,H,Championship
+2024-25_Championship_Hul_Cov_14/04/2025,2024-25,,14/04/2025,Hull City AFC,Coventry City FC,1,1,1,1,FINISHED,D,Championship
+2025-26_Championship_Por_Ips_14/04/2026,2025-26,,14/04/2026,Portsmouth,Ipswich Town FC,2,0,2,0,FINISHED,H,Championship
+2016-17_PL_Cry_Hul_14/05/17,2016-17,,14/05/17,Crystal Palace FC,Hull City AFC,4,0,4,0,FINISHED,H,PL
+2021-22_Championship_Hul_Que_14/08/2021,2021-22,,14/08/2021,Hull City AFC,Queens Park Rangers FC,0,3,0,3,FINISHED,A,Championship
+2021-22_Championship_Bar_Cov_14/08/2021,2021-22,,14/08/2021,Barnsley FC,Coventry City FC,1,0,1,0,FINISHED,H,Championship
+2013-14_PL_Hul_Car_14/09/13,2013-14,,14/09/13,Hull City AFC,Cardiff City FC,1,1,1,1,FINISHED,D,PL
+2021-22_Championship_Bla_Hul_14/09/2021,2021-22,,14/09/2021,Blackburn Rovers FC,Hull City AFC,2,0,2,0,FINISHED,H,Championship
+2022-23_Championship_Lut_Cov_14/09/2022,2022-23,,14/09/2022,Luton Town FC,Coventry City FC,2,2,2,2,FINISHED,D,Championship
+2024-25_PL_Bri_Ips_14/09/2024,2024-25,,14/09/2024,Brighton & Hove Albion FC,Ipswich Town FC,0,0,0,0,FINISHED,D,PL
+2024-25_Championship_Wat_Cov_14/09/2024,2024-25,,14/09/2024,Watford FC,Coventry City FC,1,1,1,1,FINISHED,D,Championship
+2013-14_PL_Hul_Sto_14/12/13,2013-14,,14/12/13,Hull City AFC,Stoke City FC,0,0,0,0,FINISHED,D,PL
+2016-17_PL_Tot_Hul_14/12/16,2016-17,,14/12/16,Tottenham Hotspur FC,Hull City AFC,3,0,3,0,FINISHED,H,PL
+2024-25_PL_Wol_Ips_14/12/2024,2024-25,,14/12/2024,Wolverhampton Wanderers FC,Ipswich Town FC,1,2,1,2,FINISHED,A,PL
+2024-25_Championship_Cov_Hul_14/12/2024,2024-25,,14/12/2024,Coventry City FC,Hull City AFC,2,1,2,1,FINISHED,H,Championship
+2021-22_Championship_Pet_Cov_15/01/2022,2021-22,,15/01/2022,Peterboro,Coventry City FC,1,4,1,4,FINISHED,A,Championship
+2021-22_Championship_Car_Cov_15/02/2022,2021-22,,15/02/2022,Cardiff City FC,Coventry City FC,2,0,2,0,FINISHED,H,Championship
+2021-22_Championship_She_Hul_15/02/2022,2021-22,,15/02/2022,Sheffield United FC,Hull City AFC,0,0,0,0,FINISHED,D,Championship
+2024-25_PL_Ast_Ips_15/02/2025,2024-25,,15/02/2025,Aston Villa FC,Ipswich Town FC,1,1,1,1,FINISHED,D,PL
+2024-25_Championship_She_Cov_15/02/2025,2024-25,,15/02/2025,Sheffield Wednesday FC,Coventry City FC,1,2,1,2,FINISHED,A,Championship
+2024-25_Championship_Hul_Nor_15/02/2025,2024-25,,15/02/2025,Hull City AFC,Norwich City FC,1,1,1,1,FINISHED,D,Championship
+2013-14_PL_Hul_Man_15/03/14,2013-14,,15/03/14,Hull City AFC,Manchester City FC,0,2,0,2,FINISHED,A,PL
+2022-23_Championship_Hul_Bur_15/03/2023,2022-23,,15/03/2023,Hull City AFC,Burnley FC,1,3,1,3,FINISHED,A,Championship
+2024-25_PL_Ips_Not_15/03/2025,2024-25,,15/03/2025,Ipswich Town FC,Nottingham Forest FC,2,4,2,4,FINISHED,A,PL
+2024-25_Championship_Cov_Sun_15/03/2025,2024-25,,15/03/2025,Coventry City FC,Sunderland AFC,3,0,3,0,FINISHED,H,Championship
+2024-25_Championship_Wes_Hul_15/03/2025,2024-25,,15/03/2025,West Bromwich Albion FC,Hull City AFC,1,1,1,1,FINISHED,D,Championship
+2016-17_PL_Sto_Hul_15/04/17,2016-17,,15/04/17,Stoke City FC,Hull City AFC,3,1,3,1,FINISHED,H,PL
+2020-21_Championship_Rot_Cov_15/04/2021,2020-21,,15/04/2021,Rotherham United FC,Coventry City FC,0,1,0,1,FINISHED,A,Championship
+2021-22_Championship_Hul_Car_15/04/2022,2021-22,,15/04/2022,Hull City AFC,Cardiff City FC,2,1,2,1,FINISHED,H,Championship
+2021-22_Championship_Bir_Cov_15/04/2022,2021-22,,15/04/2022,Birmingham City FC,Coventry City FC,2,4,2,4,FINISHED,A,Championship
+2022-23_Championship_Bla_Hul_15/04/2023,2022-23,,15/04/2023,Blackburn Rovers FC,Hull City AFC,0,0,0,0,FINISHED,D,Championship
+2022-23_Championship_Que_Cov_15/04/2023,2022-23,,15/04/2023,Queens Park Rangers FC,Coventry City FC,0,3,0,3,FINISHED,A,Championship
+2014-15_PL_Hul_Wes_15/09/14,2014-15,,15/09/14,Hull City AFC,West Ham United FC,2,2,2,2,FINISHED,D,PL
+2021-22_Championship_Cov_Car_15/09/2021,2021-22,,15/09/2021,Coventry City FC,Cardiff City FC,1,0,1,0,FINISHED,H,Championship
+2023-24_Championship_Hul_Cov_15/09/2023,2023-24,,15/09/2023,Hull City AFC,Coventry City FC,1,1,1,1,FINISHED,D,Championship
+2016-17_PL_AFC_Hul_15/10/16,2016-17,,15/10/16,AFC Bournemouth,Hull City AFC,6,1,6,1,FINISHED,H,PL
+2022-23_Championship_Car_Cov_15/10/2022,2022-23,,15/10/2022,Cardiff City FC,Coventry City FC,0,1,0,1,FINISHED,A,Championship
+2021-22_Championship_Hul_Sto_16/01/2022,2021-22,,16/01/2022,Hull City AFC,Stoke City FC,0,2,0,2,FINISHED,A,Championship
+2024-25_PL_Ips_Bri_16/01/2025,2024-25,,16/01/2025,Ipswich Town FC,Brighton & Hove Albion FC,0,2,0,2,FINISHED,A,PL
+2025-26_Championship_Cov_Mid_16/02/2026,2025-26,,16/02/2026,Coventry City FC,Middlesbrough FC,3,1,3,1,FINISHED,H,Championship
+2020-21_Championship_Lut_Cov_16/03/2021,2020-21,,16/03/2021,Luton Town FC,Coventry City FC,2,0,2,0,FINISHED,H,Championship
+2021-22_Championship_Cov_Hul_16/03/2022,2021-22,,16/03/2022,Coventry City FC,Hull City AFC,0,2,0,2,FINISHED,A,Championship
+2023-24_Championship_Ips_She_16/03/2024,2023-24,,16/03/2024,Ipswich Town FC,Sheffield Wednesday FC,6,0,6,0,FINISHED,H,Championship
+2014-15_PL_Tot_Hul_16/05/15,2014-15,,16/05/15,Tottenham Hotspur FC,Hull City AFC,2,0,2,0,FINISHED,H,PL
+2014-15_PL_Que_Hul_16/08/14,2014-15,,16/08/14,Queens Park Rangers FC,Hull City AFC,0,1,0,1,FINISHED,A,PL
+2022-23_Championship_Bur_Hul_16/08/2022,2022-23,,16/08/2022,Burnley FC,Hull City AFC,1,1,1,1,FINISHED,D,Championship
+2024-25_Championship_Cov_Oxf_16/08/2024,2024-25,,16/08/2024,Coventry City FC,Oxford,3,2,3,2,FINISHED,H,Championship
+2025-26_Championship_Der_Cov_16/08/2025,2025-26,,16/08/2025,Derby County FC,Coventry City FC,3,5,3,5,FINISHED,A,Championship
+2023-24_Championship_She_Ips_16/09/2023,2023-24,,16/09/2023,Sheffield Wednesday FC,Ipswich Town FC,0,1,0,1,FINISHED,A,Championship
+2021-22_Championship_Bla_Cov_16/10/2021,2021-22,,16/10/2021,Blackburn Rovers FC,Coventry City FC,2,2,2,2,FINISHED,D,Championship
+2021-22_Championship_Hud_Hul_16/10/2021,2021-22,,16/10/2021,Huddersfield Town AFC,Hull City AFC,2,0,2,0,FINISHED,H,Championship
+2022-23_Championship_Hul_Bir_16/10/2022,2022-23,,16/10/2022,Hull City AFC,Birmingham City FC,0,2,0,2,FINISHED,A,Championship
+2020-21_Championship_Cov_Hud_16/12/2020,2020-21,,16/12/2020,Coventry City FC,Huddersfield Town AFC,0,0,0,0,FINISHED,D,Championship
+2023-24_Championship_Ips_Nor_16/12/2023,2023-24,,16/12/2023,Ipswich Town FC,Norwich City FC,2,2,2,2,FINISHED,D,Championship
+2023-24_Championship_Hul_Car_16/12/2023,2023-24,,16/12/2023,Hull City AFC,Cardiff City FC,3,0,3,0,FINISHED,H,Championship
+2023-24_Championship_Lee_Cov_16/12/2023,2023-24,,16/12/2023,Leeds United FC,Coventry City FC,1,1,1,1,FINISHED,D,Championship
+2025-26_Championship_Cov_Lei_17/01/2026,2025-26,,17/01/2026,Coventry City FC,Leicester City FC,2,1,2,1,FINISHED,H,Championship
+2025-26_Championship_Sou_Hul_17/01/2026,2025-26,,17/01/2026,Southampton FC,Hull City AFC,1,2,1,2,FINISHED,A,Championship
+2025-26_Championship_Ips_Bla_17/01/2026,2025-26,,17/01/2026,Ipswich Town FC,Blackburn Rovers FC,3,0,3,0,FINISHED,H,Championship
+2020-21_Championship_Cov_Nor_17/02/2021,2020-21,,17/02/2021,Coventry City FC,Norwich City FC,0,2,0,2,FINISHED,A,Championship
+2023-24_Championship_Sto_Cov_17/02/2024,2023-24,,17/02/2024,Stoke City FC,Coventry City FC,0,1,0,1,FINISHED,A,Championship
+2023-24_Championship_Swa_Ips_17/02/2024,2023-24,,17/02/2024,Swansea City AFC,Ipswich Town FC,1,2,1,2,FINISHED,A,Championship
+2023-24_Championship_Hud_Hul_17/02/2024,2023-24,,17/02/2024,Huddersfield Town AFC,Hull City AFC,1,2,1,2,FINISHED,A,Championship
+2025-26_Championship_Bla_Cov_17/04/2026,2025-26,,17/04/2026,Blackburn Rovers FC,Coventry City FC,1,1,1,1,FINISHED,D,Championship
+2021-22_Championship_Bla_Cov_17/08/2021,2021-22,,17/08/2021,Blackpool FC,Coventry City FC,0,1,0,1,FINISHED,A,Championship
+2024-25_Championship_Ply_Hul_17/08/2024,2024-25,,17/08/2024,Plymouth,Hull City AFC,1,1,1,1,FINISHED,D,Championship
+2024-25_PL_Ips_Liv_17/08/2024,2024-25,,17/08/2024,Ipswich Town FC,Liverpool FC,0,2,0,2,FINISHED,A,PL
+2025-26_Championship_Ips_Sou_17/08/2025,2025-26,,17/08/2025,Ipswich Town FC,Southampton FC,1,1,1,1,FINISHED,D,Championship
+2025-26_Championship_Hul_Oxf_17/08/2025,2025-26,,17/08/2025,Hull City AFC,Oxford,3,2,3,2,FINISHED,H,Championship
+2016-17_PL_Hul_Ars_17/09/16,2016-17,,17/09/16,Hull City AFC,Arsenal FC,1,4,1,4,FINISHED,A,PL
+2022-23_Championship_Swa_Hul_17/09/2022,2022-23,,17/09/2022,Swansea City AFC,Hull City AFC,3,0,3,0,FINISHED,H,Championship
+2022-23_Championship_Bir_Cov_17/09/2022,2022-23,,17/09/2022,Birmingham City FC,Coventry City FC,0,0,0,0,FINISHED,D,Championship
+2020-21_Championship_Bre_Cov_17/10/2020,2020-21,,17/10/2020,Brentford FC,Coventry City FC,2,0,2,0,FINISHED,H,Championship
+2025-26_Championship_Mid_Ips_17/10/2025,2025-26,,17/10/2025,Middlesbrough FC,Ipswich Town FC,2,1,2,1,FINISHED,H,Championship
+2016-17_PL_Wes_Hul_17/12/16,2016-17,,17/12/16,West Ham United FC,Hull City AFC,1,0,1,0,FINISHED,H,PL
+2022-23_Championship_Hul_Sun_17/12/2022,2022-23,,17/12/2022,Hull City AFC,Sunderland AFC,1,1,1,1,FINISHED,D,Championship
+2022-23_Championship_Cov_Swa_17/12/2022,2022-23,,17/12/2022,Coventry City FC,Swansea City AFC,3,3,3,3,FINISHED,D,Championship
+2013-14_PL_Nor_Hul_18/01/14,2013-14,,18/01/14,Norwich City FC,Hull City AFC,1,0,1,0,FINISHED,H,PL
+2014-15_PL_Wes_Hul_18/01/15,2014-15,,18/01/15,West Ham United FC,Hull City AFC,3,0,3,0,FINISHED,H,PL
+2024-25_Championship_Mil_Hul_18/01/2025,2024-25,,18/01/2025,Millwall FC,Hull City AFC,0,1,0,1,FINISHED,A,Championship
+2024-25_Championship_Cov_Bri_18/01/2025,2024-25,,18/01/2025,Coventry City FC,Bristol City FC,1,0,1,0,FINISHED,H,Championship
+2022-23_Championship_Rot_Cov_18/02/2023,2022-23,,18/02/2023,Rotherham United FC,Coventry City FC,0,2,0,2,FINISHED,A,Championship
+2022-23_Championship_Hul_Pre_18/02/2023,2022-23,,18/02/2023,Hull City AFC,Preston North End FC,0,0,0,0,FINISHED,D,Championship
+2016-17_PL_Eve_Hul_18/03/17,2016-17,,18/03/17,Everton FC,Hull City AFC,4,0,4,0,FINISHED,H,PL
+2022-23_Championship_Rea_Hul_18/03/2023,2022-23,,18/03/2023,Reading FC,Hull City AFC,1,1,1,1,FINISHED,D,Championship
+2022-23_Championship_Bla_Cov_18/03/2023,2022-23,,18/03/2023,Blackpool FC,Coventry City FC,1,4,1,4,FINISHED,A,Championship
+2020-21_Championship_Cov_Bar_18/04/2021,2020-21,,18/04/2021,Coventry City FC,Barnsley FC,2,0,2,0,FINISHED,H,Championship
+2021-22_Championship_Cov_AFC_18/04/2022,2021-22,,18/04/2022,Coventry City FC,AFC Bournemouth,0,3,0,3,FINISHED,A,Championship
+2021-22_Championship_Mil_Hul_18/04/2022,2021-22,,18/04/2022,Millwall FC,Hull City AFC,2,1,2,1,FINISHED,H,Championship
+2024-25_Championship_Swa_Hul_18/04/2025,2024-25,,18/04/2025,Swansea City AFC,Hull City AFC,1,0,1,0,FINISHED,H,Championship
+2024-25_Championship_Cov_Wes_18/04/2025,2024-25,,18/04/2025,Coventry City FC,West Bromwich Albion FC,2,0,2,0,FINISHED,H,Championship
+2025-26_Championship_Hul_Bir_18/04/2026,2025-26,,18/04/2026,Hull City AFC,Birmingham City FC,1,1,1,1,FINISHED,D,Championship
+2024-25_PL_Lei_Ips_18/05/2025,2024-25,,18/05/2025,Leicester City FC,Ipswich Town FC,2,0,2,0,FINISHED,H,PL
+2013-14_PL_Che_Hul_18/08/13,2013-14,,18/08/13,Chelsea FC,Hull City AFC,2,0,2,0,FINISHED,H,PL
+2021-22_Championship_Hul_Der_18/08/2021,2021-22,,18/08/2021,Hull City AFC,Derby County FC,0,1,0,1,FINISHED,A,Championship
+2020-21_Championship_Cov_Que_18/09/2020,2020-21,,18/09/2020,Coventry City FC,Queens Park Rangers FC,3,2,3,2,FINISHED,H,Championship
+2021-22_Championship_Mil_Cov_18/09/2021,2021-22,,18/09/2021,Millwall FC,Coventry City FC,1,1,1,1,FINISHED,D,Championship
+2021-22_Championship_Hul_She_18/09/2021,2021-22,,18/09/2021,Hull City AFC,Sheffield United FC,1,3,1,3,FINISHED,A,Championship
+2014-15_PL_Ars_Hul_18/10/14,2014-15,,18/10/14,Arsenal FC,Hull City AFC,2,2,2,2,FINISHED,D,PL
+2025-26_Championship_Bir_Hul_18/10/2025,2025-26,,18/10/2025,Birmingham City FC,Hull City AFC,2,3,2,3,FINISHED,A,Championship
+2025-26_Championship_Cov_Bla_18/10/2025,2025-26,,18/10/2025,Coventry City FC,Blackburn Rovers FC,2,0,2,0,FINISHED,H,Championship
+2021-22_Championship_Not_Hul_18/12/2021,2021-22,,18/12/2021,Nottingham Forest FC,Hull City AFC,2,1,2,1,FINISHED,H,Championship
+2020-21_Championship_Rea_Cov_19/01/2021,2020-21,,19/01/2021,Reading FC,Coventry City FC,3,0,3,0,FINISHED,H,Championship
+2021-22_Championship_Hul_Bla_19/01/2022,2021-22,,19/01/2022,Hull City AFC,Blackburn Rovers FC,2,0,2,0,FINISHED,H,Championship
+2023-24_Championship_Sun_Hul_19/01/2024,2023-24,,19/01/2024,Sunderland AFC,Hull City AFC,0,1,0,1,FINISHED,A,Championship
+2024-25_PL_Ips_Man_19/01/2025,2024-25,,19/01/2025,Ipswich Town FC,Manchester City FC,0,6,0,6,FINISHED,A,PL
+2021-22_Championship_Que_Hul_19/02/2022,2021-22,,19/02/2022,Queens Park Rangers FC,Hull City AFC,1,1,1,1,FINISHED,D,Championship
+2021-22_Championship_Cov_Bar_19/02/2022,2021-22,,19/02/2022,Coventry City FC,Barnsley FC,1,0,1,0,FINISHED,H,Championship
+2021-22_Championship_Hul_Lut_19/03/2022,2021-22,,19/03/2022,Hull City AFC,Luton Town FC,1,3,1,3,FINISHED,A,Championship
+2021-22_Championship_Der_Cov_19/03/2022,2021-22,,19/03/2022,Derby County FC,Coventry City FC,1,1,1,1,FINISHED,D,Championship
+2022-23_Championship_Mid_Hul_19/04/2023,2022-23,,19/04/2023,Middlesbrough FC,Hull City AFC,3,1,3,1,FINISHED,H,Championship
+2022-23_Championship_Bla_Cov_19/04/2023,2022-23,,19/04/2023,Blackburn Rovers FC,Coventry City FC,1,1,1,1,FINISHED,D,Championship
+2025-26_Championship_Ips_Mid_19/04/2026,2025-26,,19/04/2026,Ipswich Town FC,Middlesbrough FC,2,2,2,2,FINISHED,D,Championship
+2023-24_Championship_Bla_Hul_19/08/2023,2023-24,,19/08/2023,Blackburn Rovers FC,Hull City AFC,1,2,1,2,FINISHED,A,Championship
+2023-24_Championship_Que_Ips_19/08/2023,2023-24,,19/08/2023,Queens Park Rangers FC,Ipswich Town FC,0,1,0,1,FINISHED,A,Championship
+2023-24_Championship_Swa_Cov_19/08/2023,2023-24,,19/08/2023,Swansea City AFC,Coventry City FC,1,1,1,1,FINISHED,D,Championship
+2023-24_Championship_Sou_Ips_19/09/2023,2023-24,,19/09/2023,Southampton FC,Ipswich Town FC,0,1,0,1,FINISHED,A,Championship
+2023-24_Championship_Car_Cov_19/09/2023,2023-24,,19/09/2023,Cardiff City FC,Coventry City FC,3,2,3,2,FINISHED,H,Championship
+2013-14_PL_Eve_Hul_19/10/13,2013-14,,19/10/13,Everton FC,Hull City AFC,2,1,2,1,FINISHED,H,PL
+2022-23_Championship_Cov_She_19/10/2022,2022-23,,19/10/2022,Coventry City FC,Sheffield United FC,1,0,1,0,FINISHED,H,Championship
+2022-23_Championship_Bla_Hul_19/10/2022,2022-23,,19/10/2022,Blackpool FC,Hull City AFC,1,3,1,3,FINISHED,A,Championship
+2024-25_Championship_Pre_Cov_19/10/2024,2024-25,,19/10/2024,Preston North End FC,Coventry City FC,1,0,1,0,FINISHED,H,Championship
+2024-25_PL_Ips_Eve_19/10/2024,2024-25,,19/10/2024,Ipswich Town FC,Everton FC,0,2,0,2,FINISHED,A,PL
+2016-17_PL_Sun_Hul_19/11/16,2016-17,,19/11/16,Sunderland AFC,Hull City AFC,3,0,3,0,FINISHED,H,PL
+2020-21_Championship_She_Cov_19/12/2020,2020-21,,19/12/2020,Sheffield Wednesday FC,Coventry City FC,1,0,1,0,FINISHED,H,Championship
+2022-23_Championship_She_Hul_20/01/2023,2022-23,,20/01/2023,Sheffield United FC,Hull City AFC,1,0,1,0,FINISHED,H,Championship
+2023-24_Championship_She_Cov_20/01/2024,2023-24,,20/01/2024,Sheffield Wednesday FC,Coventry City FC,1,2,1,2,FINISHED,A,Championship
+2025-26_Championship_Cov_Mil_20/01/2026,2025-26,,20/01/2026,Coventry City FC,Millwall FC,2,1,2,1,FINISHED,H,Championship
+2025-26_Championship_Ips_Bri_20/01/2026,2025-26,,20/01/2026,Ipswich Town FC,Bristol City FC,2,0,2,0,FINISHED,H,Championship
+2025-26_Championship_Pre_Hul_20/01/2026,2025-26,,20/01/2026,Preston North End FC,Hull City AFC,0,3,0,3,FINISHED,A,Championship
+2020-21_Championship_Cov_Bre_20/02/2021,2020-21,,20/02/2021,Coventry City FC,Brentford FC,2,0,2,0,FINISHED,H,Championship
+2023-24_Championship_Ips_Rot_20/02/2024,2023-24,,20/02/2024,Ipswich Town FC,Rotherham United FC,4,3,4,3,FINISHED,H,Championship
+2023-24_Championship_Sou_Hul_20/02/2024,2023-24,,20/02/2024,Southampton FC,Hull City AFC,1,2,1,2,FINISHED,A,Championship
+2020-21_Championship_Cov_Wyc_20/03/2021,2020-21,,20/03/2021,Coventry City FC,Wycombe,0,0,0,0,FINISHED,D,Championship
+2013-14_PL_Hul_Ars_20/04/14,2013-14,,20/04/14,Hull City AFC,Arsenal FC,0,3,0,3,FINISHED,A,PL
+2023-24_Championship_Wat_Hul_20/04/2024,2023-24,,20/04/2024,Watford FC,Hull City AFC,0,0,0,0,FINISHED,D,Championship
+2024-25_PL_Ips_Ars_20/04/2025,2024-25,,20/04/2025,Ipswich Town FC,Arsenal FC,0,4,0,4,FINISHED,A,PL
+2016-17_PL_Swa_Hul_20/08/16,2016-17,,20/08/16,Swansea City AFC,Hull City AFC,0,2,0,2,FINISHED,A,PL
+2022-23_Championship_Wes_Hul_20/08/2022,2022-23,,20/08/2022,West Bromwich Albion FC,Hull City AFC,5,2,5,2,FINISHED,H,Championship
+2014-15_PL_New_Hul_20/09/14,2014-15,,20/09/14,Newcastle United FC,Hull City AFC,2,2,2,2,FINISHED,D,PL
+2023-24_Championship_Hul_Lee_20/09/2023,2023-24,,20/09/2023,Hull City AFC,Leeds United FC,0,0,0,0,FINISHED,D,Championship
+2024-25_Championship_Sto_Hul_20/09/2024,2024-25,,20/09/2024,Stoke City FC,Hull City AFC,1,3,1,3,FINISHED,A,Championship
+2025-26_Championship_Lei_Cov_20/09/2025,2025-26,,20/09/2025,Leicester City FC,Coventry City FC,0,0,0,0,FINISHED,D,Championship
+2025-26_Championship_Hul_Sou_20/09/2025,2025-26,,20/09/2025,Hull City AFC,Southampton FC,3,1,3,1,FINISHED,H,Championship
+2020-21_Championship_Cov_Swa_20/10/2020,2020-21,,20/10/2020,Coventry City FC,Swansea City AFC,1,1,1,1,FINISHED,D,Championship
+2021-22_Championship_Pre_Cov_20/10/2021,2021-22,,20/10/2021,Preston North End FC,Coventry City FC,2,1,2,1,FINISHED,H,Championship
+2021-22_Championship_Hul_Pet_20/10/2021,2021-22,,20/10/2021,Hull City AFC,Peterboro,1,2,1,2,FINISHED,A,Championship
+2024-25_Championship_Hul_Sun_20/10/2024,2024-25,,20/10/2024,Hull City AFC,Sunderland AFC,0,1,0,1,FINISHED,A,Championship
+2020-21_Championship_Cov_Bir_20/11/2020,2020-21,,20/11/2020,Coventry City FC,Birmingham City FC,0,0,0,0,FINISHED,D,Championship
+2021-22_Championship_She_Cov_20/11/2021,2021-22,,20/11/2021,Sheffield United FC,Coventry City FC,0,0,0,0,FINISHED,D,Championship
+2021-22_Championship_Hul_Bir_20/11/2021,2021-22,,20/11/2021,Hull City AFC,Birmingham City FC,2,0,2,0,FINISHED,H,Championship
+2014-15_PL_Hul_Swa_20/12/14,2014-15,,20/12/14,Hull City AFC,Swansea City AFC,0,1,0,1,FINISHED,A,PL
+2025-26_Championship_Ips_She_20/12/2025,2025-26,,20/12/2025,Ipswich Town FC,Sheffield Wednesday FC,3,1,3,1,FINISHED,H,Championship
+2025-26_Championship_Sou_Cov_20/12/2025,2025-26,,20/12/2025,Southampton FC,Coventry City FC,1,1,1,1,FINISHED,D,Championship
+2025-26_Championship_Hul_Wes_20/12/2025,2025-26,,20/12/2025,Hull City AFC,West Bromwich Albion FC,1,0,1,0,FINISHED,H,Championship
+2022-23_Championship_Cov_Nor_21/01/2023,2022-23,,21/01/2023,Coventry City FC,Norwich City FC,2,4,2,4,FINISHED,A,Championship
+2024-25_Championship_Hul_Que_21/01/2025,2024-25,,21/01/2025,Hull City AFC,Queens Park Rangers FC,1,2,1,2,FINISHED,A,Championship
+2024-25_Championship_Bla_Cov_21/01/2025,2024-25,,21/01/2025,Blackburn Rovers FC,Coventry City FC,0,2,0,2,FINISHED,A,Championship
+2014-15_PL_Hul_Que_21/02/15,2014-15,,21/02/15,Hull City AFC,Queens Park Rangers FC,2,1,2,1,FINISHED,H,PL
+2025-26_Championship_Hul_Que_21/02/2026,2025-26,,21/02/2026,Hull City AFC,Queens Park Rangers FC,1,3,1,3,FINISHED,A,Championship
+2025-26_Championship_Wre_Ips_21/02/2026,2025-26,,21/02/2026,Wrexham AFC,Ipswich Town FC,5,3,5,3,FINISHED,H,Championship
+2025-26_Championship_Wes_Cov_21/02/2026,2025-26,,21/02/2026,West Bromwich Albion FC,Coventry City FC,0,2,0,2,FINISHED,A,Championship
+2025-26_Championship_Swa_Cov_21/03/2026,2025-26,,21/03/2026,Swansea City AFC,Coventry City FC,0,3,0,3,FINISHED,A,Championship
+2025-26_Championship_Hul_She_21/03/2026,2025-26,,21/03/2026,Hull City AFC,Sheffield Wednesday FC,3,1,3,1,FINISHED,H,Championship
+2025-26_Championship_Ips_Mil_21/03/2026,2025-26,,21/03/2026,Ipswich Town FC,Millwall FC,1,1,1,1,FINISHED,D,Championship
+2020-21_Championship_Sto_Cov_21/04/2021,2020-21,,21/04/2021,Stoke City FC,Coventry City FC,2,3,2,3,FINISHED,A,Championship
+2024-25_Championship_Hul_Pre_21/04/2025,2024-25,,21/04/2025,Hull City AFC,Preston North End FC,2,1,2,1,FINISHED,H,Championship
+2024-25_Championship_Ply_Cov_21/04/2025,2024-25,,21/04/2025,Plymouth,Coventry City FC,3,1,3,1,FINISHED,H,Championship
+2025-26_Championship_Cov_Por_21/04/2026,2025-26,,21/04/2026,Coventry City FC,Portsmouth,5,1,5,1,FINISHED,H,Championship
+2025-26_Championship_Lei_Hul_21/04/2026,2025-26,,21/04/2026,Leicester City FC,Hull City AFC,2,2,2,2,FINISHED,D,Championship
+2016-17_PL_Hul_Tot_21/05/17,2016-17,,21/05/17,Hull City AFC,Tottenham Hotspur FC,1,7,1,7,FINISHED,A,PL
+2021-22_Championship_Cov_Rea_21/08/2021,2021-22,,21/08/2021,Coventry City FC,Reading FC,2,1,2,1,FINISHED,H,Championship
+2021-22_Championship_Ful_Hul_21/08/2021,2021-22,,21/08/2021,Fulham FC,Hull City AFC,2,0,2,0,FINISHED,H,Championship
+2013-14_PL_New_Hul_21/09/13,2013-14,,21/09/13,Newcastle United FC,Hull City AFC,2,3,2,3,FINISHED,A,PL
+2024-25_Championship_Cov_Swa_21/09/2024,2024-25,,21/09/2024,Coventry City FC,Swansea City AFC,1,2,1,2,FINISHED,A,Championship
+2024-25_PL_Sou_Ips_21/09/2024,2024-25,,21/09/2024,Southampton FC,Ipswich Town FC,1,1,1,1,FINISHED,D,PL
+2023-24_Championship_Bri_Cov_21/10/2023,2023-24,,21/10/2023,Bristol City FC,Coventry City FC,1,0,1,0,FINISHED,H,Championship
+2023-24_Championship_Hul_Sou_21/10/2023,2023-24,,21/10/2023,Hull City AFC,Southampton FC,1,2,1,2,FINISHED,A,Championship
+2025-26_Championship_Hul_Lei_21/10/2025,2025-26,,21/10/2025,Hull City AFC,Leicester City FC,2,1,2,1,FINISHED,H,Championship
+2025-26_Championship_Ips_Cha_21/10/2025,2025-26,,21/10/2025,Ipswich Town FC,Charlton Athletic FC,0,3,0,3,FINISHED,A,Championship
+2025-26_Championship_Por_Cov_21/10/2025,2025-26,,21/10/2025,Portsmouth,Coventry City FC,1,2,1,2,FINISHED,A,Championship
+2013-14_PL_Wes_Hul_21/12/13,2013-14,,21/12/13,West Bromwich Albion FC,Hull City AFC,1,1,1,1,FINISHED,D,PL
+2022-23_Championship_Cov_Wes_21/12/2022,2022-23,,21/12/2022,Coventry City FC,West Bromwich Albion FC,1,0,1,0,FINISHED,H,Championship
+2024-25_Championship_Por_Cov_21/12/2024,2024-25,,21/12/2024,Portsmouth,Coventry City FC,4,1,4,1,FINISHED,H,Championship
+2024-25_PL_Ips_New_21/12/2024,2024-25,,21/12/2024,Ipswich Town FC,Newcastle United FC,0,4,0,4,FINISHED,A,PL
+2024-25_Championship_Hul_Swa_21/12/2024,2024-25,,21/12/2024,Hull City AFC,Swansea City AFC,2,1,2,1,FINISHED,H,Championship
+2016-17_PL_Che_Hul_22/01/17,2016-17,,22/01/17,Chelsea FC,Hull City AFC,2,0,2,0,FINISHED,H,PL
+2021-22_Championship_AFC_Hul_22/01/2022,2021-22,,22/01/2022,AFC Bournemouth,Hull City AFC,0,1,0,1,FINISHED,A,Championship
+2021-22_Championship_Cov_Que_22/01/2022,2021-22,,22/01/2022,Coventry City FC,Queens Park Rangers FC,1,2,1,2,FINISHED,A,Championship
+2023-24_Championship_Lei_Ips_22/01/2024,2023-24,,22/01/2024,Leicester City FC,Ipswich Town FC,1,1,1,1,FINISHED,D,Championship
+2013-14_PL_Car_Hul_22/02/14,2013-14,,22/02/14,Cardiff City FC,Hull City AFC,0,4,0,4,FINISHED,A,PL
+2021-22_Championship_Bri_Cov_22/02/2022,2021-22,,22/02/2022,Bristol City FC,Coventry City FC,1,2,1,2,FINISHED,A,Championship
+2021-22_Championship_Hul_Bar_22/02/2022,2021-22,,22/02/2022,Hull City AFC,Barnsley FC,0,2,0,2,FINISHED,A,Championship
+2024-25_Championship_Sun_Hul_22/02/2025,2024-25,,22/02/2025,Sunderland AFC,Hull City AFC,0,1,0,1,FINISHED,A,Championship
+2024-25_PL_Ips_Tot_22/02/2025,2024-25,,22/02/2025,Ipswich Town FC,Tottenham Hotspur FC,1,4,1,4,FINISHED,A,PL
+2024-25_Championship_Cov_Pre_22/02/2025,2024-25,,22/02/2025,Coventry City FC,Preston North End FC,2,1,2,1,FINISHED,H,Championship
+2013-14_PL_Hul_Wes_22/03/14,2013-14,,22/03/14,Hull City AFC,West Bromwich Albion FC,2,0,2,0,FINISHED,H,PL
+2014-15_PL_Hul_Che_22/03/15,2014-15,,22/03/15,Hull City AFC,Chelsea FC,2,3,2,3,FINISHED,A,PL
+2016-17_PL_Hul_Wat_22/04/17,2016-17,,22/04/17,Hull City AFC,Watford FC,2,0,2,0,FINISHED,H,PL
+2022-23_Championship_Hul_Wat_22/04/2023,2022-23,,22/04/2023,Hull City AFC,Watford FC,1,0,1,0,FINISHED,H,Championship
+2022-23_Championship_Cov_Rea_22/04/2023,2022-23,,22/04/2023,Coventry City FC,Reading FC,2,1,2,1,FINISHED,H,Championship
+2025-26_Championship_Cha_Ips_22/04/2026,2025-26,,22/04/2026,Charlton Athletic FC,Ipswich Town FC,1,2,1,2,FINISHED,A,Championship
+2016-17_PL_Hul_Sto_22/10/16,2016-17,,22/10/16,Hull City AFC,Stoke City FC,0,2,0,2,FINISHED,A,PL
+2022-23_Championship_Rot_Hul_22/10/2022,2022-23,,22/10/2022,Rotherham United FC,Hull City AFC,2,4,2,4,FINISHED,A,Championship
+2022-23_Championship_Sto_Cov_22/10/2022,2022-23,,22/10/2022,Stoke City FC,Coventry City FC,0,2,0,2,FINISHED,A,Championship
+2024-25_Championship_Que_Cov_22/10/2024,2024-25,,22/10/2024,Queens Park Rangers FC,Coventry City FC,1,1,1,1,FINISHED,D,Championship
+2025-26_Championship_Cov_Wes_22/11/2025,2025-26,,22/11/2025,Coventry City FC,West Bromwich Albion FC,3,2,3,2,FINISHED,H,Championship
+2025-26_Championship_Ips_Wre_22/11/2025,2025-26,,22/11/2025,Ipswich Town FC,Wrexham AFC,0,0,0,0,FINISHED,D,Championship
+2025-26_Championship_Que_Hul_22/11/2025,2025-26,,22/11/2025,Queens Park Rangers FC,Hull City AFC,3,2,3,2,FINISHED,H,Championship
+2023-24_Championship_Bri_Hul_22/12/2023,2023-24,,22/12/2023,Bristol City FC,Hull City AFC,3,2,3,2,FINISHED,H,Championship
+2023-24_Championship_Cov_Pre_23/02/2024,2023-24,,23/02/2024,Coventry City FC,Preston North End FC,0,3,0,3,FINISHED,A,Championship
+2021-22_Championship_Hul_Rea_23/04/2022,2021-22,,23/04/2022,Hull City AFC,Reading FC,3,0,3,0,FINISHED,H,Championship
+2021-22_Championship_Wes_Cov_23/04/2022,2021-22,,23/04/2022,West Bromwich Albion FC,Coventry City FC,0,0,0,0,FINISHED,D,Championship
+2025-26_Championship_Hul_Bla_23/08/2025,2025-26,,23/08/2025,Hull City AFC,Blackburn Rovers FC,0,3,0,3,FINISHED,A,Championship
+2025-26_Championship_Pre_Ips_23/08/2025,2025-26,,23/08/2025,Preston North End FC,Ipswich Town FC,1,0,1,0,FINISHED,H,Championship
+2025-26_Championship_Cov_Que_23/08/2025,2025-26,,23/08/2025,Coventry City FC,Queens Park Rangers FC,7,1,7,1,FINISHED,H,Championship
+2023-24_Championship_Ips_Bla_23/09/2023,2023-24,,23/09/2023,Ipswich Town FC,Blackburn Rovers FC,4,3,4,3,FINISHED,H,Championship
+2021-22_Championship_Cov_Der_23/10/2021,2021-22,,23/10/2021,Coventry City FC,Derby County FC,1,1,1,1,FINISHED,D,Championship
+2021-22_Championship_Lut_Hul_23/10/2021,2021-22,,23/10/2021,Luton Town FC,Hull City AFC,1,0,1,0,FINISHED,H,Championship
+2024-25_Championship_Hul_Bur_23/10/2024,2024-25,,23/10/2024,Hull City AFC,Burnley FC,1,1,1,1,FINISHED,D,Championship
+2013-14_PL_Hul_Cry_23/11/13,2013-14,,23/11/13,Hull City AFC,Crystal Palace FC,0,1,0,1,FINISHED,A,PL
+2014-15_PL_Hul_Tot_23/11/14,2014-15,,23/11/14,Hull City AFC,Tottenham Hotspur FC,1,2,1,2,FINISHED,A,PL
+2021-22_Championship_Cov_Bir_23/11/2021,2021-22,,23/11/2021,Coventry City FC,Birmingham City FC,0,0,0,0,FINISHED,D,Championship
+2024-25_Championship_Cov_She_23/11/2024,2024-25,,23/11/2024,Coventry City FC,Sheffield United FC,2,2,2,2,FINISHED,D,Championship
+2024-25_Championship_Lut_Hul_23/11/2024,2024-25,,23/11/2024,Luton Town FC,Hull City AFC,1,0,1,0,FINISHED,H,Championship
+2023-24_Championship_Lee_Ips_23/12/2023,2023-24,,23/12/2023,Leeds United FC,Ipswich Town FC,4,0,4,0,FINISHED,H,Championship
+2023-24_Championship_Sun_Cov_23/12/2023,2023-24,,23/12/2023,Sunderland AFC,Coventry City FC,0,3,0,3,FINISHED,A,Championship
+2024-25_Championship_She_Hul_24/01/2025,2024-25,,24/01/2025,Sheffield United FC,Hull City AFC,0,3,0,3,FINISHED,A,Championship
+2025-26_Championship_She_Ips_24/01/2026,2025-26,,24/01/2026,Sheffield United FC,Ipswich Town FC,3,1,3,1,FINISHED,H,Championship
+2025-26_Championship_Hul_Swa_24/01/2026,2025-26,,24/01/2026,Hull City AFC,Swansea City AFC,2,1,2,1,FINISHED,H,Championship
+2020-21_Championship_Swa_Cov_24/02/2021,2020-21,,24/02/2021,Swansea City AFC,Coventry City FC,1,0,1,0,FINISHED,H,Championship
+2023-24_Championship_Ips_Bir_24/02/2024,2023-24,,24/02/2024,Ipswich Town FC,Birmingham City FC,3,1,3,1,FINISHED,H,Championship
+2023-24_Championship_Hul_Wes_24/02/2024,2023-24,,24/02/2024,Hull City AFC,West Bromwich Albion FC,1,1,1,1,FINISHED,D,Championship
+2025-26_Championship_Hul_Der_24/02/2026,2025-26,,24/02/2026,Hull City AFC,Derby County FC,4,2,4,2,FINISHED,H,Championship
+2025-26_Championship_Wat_Ips_24/02/2026,2025-26,,24/02/2026,Watford FC,Ipswich Town FC,0,2,0,2,FINISHED,A,Championship
+2020-21_Championship_Cov_Pre_24/04/2021,2020-21,,24/04/2021,Coventry City FC,Preston North End FC,0,1,0,1,FINISHED,A,Championship
+2023-24_Championship_Cov_Hul_24/04/2024,2023-24,,24/04/2024,Coventry City FC,Hull City AFC,2,3,2,3,FINISHED,A,Championship
+2014-15_PL_Hul_Man_24/05/15,2014-15,,24/05/15,Hull City AFC,Manchester United FC,0,0,0,0,FINISHED,D,PL
+2013-14_PL_Hul_Nor_24/08/13,2013-14,,24/08/13,Hull City AFC,Norwich City FC,1,0,1,0,FINISHED,H,PL
+2014-15_PL_Hul_Sto_24/08/14,2014-15,,24/08/14,Hull City AFC,Stoke City FC,1,1,1,1,FINISHED,D,PL
+2024-25_Championship_Hul_Mil_24/08/2024,2024-25,,24/08/2024,Hull City AFC,Millwall FC,0,0,0,0,FINISHED,D,Championship
+2024-25_PL_Man_Ips_24/08/2024,2024-25,,24/08/2024,Manchester City FC,Ipswich Town FC,4,1,4,1,FINISHED,H,PL
+2024-25_Championship_Bri_Cov_24/08/2024,2024-25,,24/08/2024,Bristol City FC,Coventry City FC,1,1,1,1,FINISHED,D,Championship
+2016-17_PL_Liv_Hul_24/09/16,2016-17,,24/09/16,Liverpool FC,Hull City AFC,5,1,5,1,FINISHED,H,PL
+2021-22_Championship_Cov_Pet_24/09/2021,2021-22,,24/09/2021,Coventry City FC,Peterboro,3,0,3,0,FINISHED,H,Championship
+2023-24_Championship_Sto_Hul_24/09/2023,2023-24,,24/09/2023,Stoke City FC,Hull City AFC,1,3,1,3,FINISHED,A,Championship
+2020-21_Championship_Cov_Bla_24/10/2020,2020-21,,24/10/2020,Coventry City FC,Blackburn Rovers FC,0,4,0,4,FINISHED,A,Championship
+2021-22_Championship_Car_Hul_24/11/2021,2021-22,,24/11/2021,Cardiff City FC,Hull City AFC,0,1,0,1,FINISHED,A,Championship
+2024-25_PL_Ips_Man_24/11/2024,2024-25,,24/11/2024,Ipswich Town FC,Manchester United FC,1,1,1,1,FINISHED,D,PL
+2021-22_Championship_Cov_Sto_25/01/2022,2021-22,,25/01/2022,Coventry City FC,Stoke City FC,1,0,1,0,FINISHED,H,Championship
+2024-25_Championship_Cov_Wat_25/01/2025,2024-25,,25/01/2025,Coventry City FC,Watford FC,2,1,2,1,FINISHED,H,Championship
+2024-25_PL_Liv_Ips_25/01/2025,2024-25,,25/01/2025,Liverpool FC,Ipswich Town FC,4,1,4,1,FINISHED,H,PL
+2016-17_PL_Hul_Bur_25/02/17,2016-17,,25/02/17,Hull City AFC,Burnley FC,1,1,1,1,FINISHED,D,PL
+2022-23_Championship_Bri_Hul_25/02/2023,2022-23,,25/02/2023,Bristol City FC,Hull City AFC,1,0,1,0,FINISHED,H,Championship
+2022-23_Championship_Cov_Sun_25/02/2023,2022-23,,25/02/2023,Coventry City FC,Sunderland AFC,2,1,2,1,FINISHED,H,Championship
+2024-25_Championship_Car_Hul_25/02/2025,2024-25,,25/02/2025,Cardiff City FC,Hull City AFC,1,0,1,0,FINISHED,H,Championship
+2025-26_Championship_She_Cov_25/02/2026,2025-26,,25/02/2026,Sheffield United FC,Coventry City FC,1,2,1,2,FINISHED,A,Championship
+2014-15_PL_Cry_Hul_25/04/15,2014-15,,25/04/15,Crystal Palace FC,Hull City AFC,0,2,0,2,FINISHED,A,PL
+2025-26_Championship_Cha_Hul_25/04/2026,2025-26,,25/04/2026,Charlton Athletic FC,Hull City AFC,2,1,2,1,FINISHED,H,Championship
+2025-26_Championship_Wes_Ips_25/04/2026,2025-26,,25/04/2026,West Bromwich Albion FC,Ipswich Town FC,0,0,0,0,FINISHED,D,Championship
+2024-25_PL_Ips_Wes_25/05/2025,2024-25,,25/05/2025,Ipswich Town FC,West Ham United FC,1,3,1,3,FINISHED,A,PL
+2023-24_Championship_Hul_Bri_25/08/2023,2023-24,,25/08/2023,Hull City AFC,Bristol City FC,1,1,1,1,FINISHED,D,Championship
+2021-22_Championship_Sto_Hul_25/09/2021,2021-22,,25/09/2021,Stoke City FC,Hull City AFC,2,0,2,0,FINISHED,H,Championship
+2023-24_Championship_Cov_Hud_25/09/2023,2023-24,,25/09/2023,Coventry City FC,Huddersfield Town AFC,1,1,1,1,FINISHED,D,Championship
+2014-15_PL_Liv_Hul_25/10/14,2014-15,,25/10/14,Liverpool FC,Hull City AFC,0,0,0,0,FINISHED,D,PL
+2022-23_Championship_Cov_Rot_25/10/2022,2022-23,,25/10/2022,Coventry City FC,Rotherham United FC,2,2,2,2,FINISHED,D,Championship
+2023-24_Championship_Bir_Hul_25/10/2023,2023-24,,25/10/2023,Birmingham City FC,Hull City AFC,0,2,0,2,FINISHED,A,Championship
+2023-24_Championship_Bri_Ips_25/10/2023,2023-24,,25/10/2023,Bristol City FC,Ipswich Town FC,0,1,0,1,FINISHED,A,Championship
+2023-24_Championship_Rot_Cov_25/10/2023,2023-24,,25/10/2023,Rotherham United FC,Coventry City FC,2,0,2,0,FINISHED,H,Championship
+2025-26_Championship_Ips_Wes_25/10/2025,2025-26,,25/10/2025,Ipswich Town FC,West Bromwich Albion FC,1,0,1,0,FINISHED,H,Championship
+2025-26_Championship_Cov_Wat_25/10/2025,2025-26,,25/10/2025,Coventry City FC,Watford FC,3,1,3,1,FINISHED,H,Championship
+2025-26_Championship_Hul_Cha_25/10/2025,2025-26,,25/10/2025,Hull City AFC,Charlton Athletic FC,1,1,1,1,FINISHED,D,Championship
+2020-21_Championship_Cov_Car_25/11/2020,2020-21,,25/11/2020,Coventry City FC,Cardiff City FC,1,0,1,0,FINISHED,H,Championship
+2023-24_Championship_Mil_Cov_25/11/2023,2023-24,,25/11/2023,Millwall FC,Coventry City FC,0,3,0,3,FINISHED,A,Championship
+2023-24_Championship_Swa_Hul_25/11/2023,2023-24,,25/11/2023,Swansea City AFC,Hull City AFC,2,2,2,2,FINISHED,D,Championship
+2023-24_Championship_Wes_Ips_25/11/2023,2023-24,,25/11/2023,West Bromwich Albion FC,Ipswich Town FC,2,0,2,0,FINISHED,H,Championship
+2025-26_Championship_Hul_Ips_25/11/2025,2025-26,,25/11/2025,Hull City AFC,Ipswich Town FC,0,2,0,2,FINISHED,A,Championship
+2025-26_Championship_Mid_Cov_25/11/2025,2025-26,,25/11/2025,Middlesbrough FC,Coventry City FC,2,4,2,4,FINISHED,A,Championship
+2025-26_Championship_Nor_Cov_26/01/2026,2025-26,,26/01/2026,Norwich City FC,Coventry City FC,2,1,2,1,FINISHED,H,Championship
+2021-22_Championship_Pet_Hul_26/02/2022,2021-22,,26/02/2022,Peterboro,Hull City AFC,0,3,0,3,FINISHED,A,Championship
+2021-22_Championship_Cov_Pre_26/02/2022,2021-22,,26/02/2022,Coventry City FC,Preston North End FC,1,1,1,1,FINISHED,D,Championship
+2024-25_PL_Man_Ips_26/02/2025,2024-25,,26/02/2025,Manchester United FC,Ipswich Town FC,3,2,3,2,FINISHED,H,PL
+2013-14_PL_Wes_Hul_26/03/14,2013-14,,26/03/14,West Ham United FC,Hull City AFC,2,1,2,1,FINISHED,H,PL
+2013-14_PL_Ful_Hul_26/04/14,2013-14,,26/04/14,Fulham FC,Hull City AFC,2,2,2,2,FINISHED,D,PL
+2024-25_Championship_Hul_Der_26/04/2025,2024-25,,26/04/2025,Hull City AFC,Derby County FC,0,1,0,1,FINISHED,A,Championship
+2024-25_PL_New_Ips_26/04/2025,2024-25,,26/04/2025,Newcastle United FC,Ipswich Town FC,3,0,3,0,FINISHED,H,PL
+2024-25_Championship_Lut_Cov_26/04/2025,2024-25,,26/04/2025,Luton Town FC,Coventry City FC,1,0,1,0,FINISHED,H,Championship
+2025-26_Championship_Cov_Wre_26/04/2026,2025-26,,26/04/2026,Coventry City FC,Wrexham AFC,3,1,3,1,FINISHED,H,Championship
+2023-24_Championship_Ips_Lee_26/08/2023,2023-24,,26/08/2023,Ipswich Town FC,Leeds United FC,3,4,3,4,FINISHED,A,Championship
+2023-24_Championship_Cov_Sun_26/08/2023,2023-24,,26/08/2023,Coventry City FC,Sunderland AFC,0,0,0,0,FINISHED,D,Championship
+2020-21_Championship_Bar_Cov_26/09/2020,2020-21,,26/09/2020,Barnsley FC,Coventry City FC,0,0,0,0,FINISHED,D,Championship
+2024-25_Championship_Cov_Lut_26/10/2024,2024-25,,26/10/2024,Coventry City FC,Luton Town FC,3,2,3,2,FINISHED,H,Championship
+2024-25_Championship_Der_Hul_26/10/2024,2024-25,,26/10/2024,Derby County FC,Hull City AFC,1,1,1,1,FINISHED,D,Championship
+2024-25_PL_Bre_Ips_26/10/2024,2024-25,,26/10/2024,Brentford FC,Ipswich Town FC,4,3,4,3,FINISHED,H,PL
+2016-17_PL_Hul_Wes_26/11/16,2016-17,,26/11/16,Hull City AFC,West Bromwich Albion FC,1,1,1,1,FINISHED,D,PL
+2024-25_Championship_Bur_Cov_26/11/2024,2024-25,,26/11/2024,Burnley FC,Coventry City FC,2,0,2,0,FINISHED,H,Championship
+2024-25_Championship_Hul_She_26/11/2024,2024-25,,26/11/2024,Hull City AFC,Sheffield Wednesday FC,0,2,0,2,FINISHED,A,Championship
+2013-14_PL_Hul_Man_26/12/13,2013-14,,26/12/13,Hull City AFC,Manchester United FC,2,3,2,3,FINISHED,A,PL
+2014-15_PL_Sun_Hul_26/12/14,2014-15,,26/12/14,Sunderland AFC,Hull City AFC,1,3,1,3,FINISHED,A,PL
+2016-17_PL_Hul_Man_26/12/16,2016-17,,26/12/16,Hull City AFC,Manchester City FC,0,3,0,3,FINISHED,A,PL
+2020-21_Championship_Cov_Sto_26/12/2020,2020-21,,26/12/2020,Coventry City FC,Stoke City FC,0,0,0,0,FINISHED,D,Championship
+2022-23_Championship_Hul_Bla_26/12/2022,2022-23,,26/12/2022,Hull City AFC,Blackpool FC,1,1,1,1,FINISHED,D,Championship
+2022-23_Championship_She_Cov_26/12/2022,2022-23,,26/12/2022,Sheffield United FC,Coventry City FC,3,1,3,1,FINISHED,H,Championship
+2023-24_Championship_Cov_She_26/12/2023,2023-24,,26/12/2023,Coventry City FC,Sheffield Wednesday FC,2,0,2,0,FINISHED,H,Championship
+2023-24_Championship_Hul_Sun_26/12/2023,2023-24,,26/12/2023,Hull City AFC,Sunderland AFC,0,1,0,1,FINISHED,A,Championship
+2023-24_Championship_Ips_Lei_26/12/2023,2023-24,,26/12/2023,Ipswich Town FC,Leicester City FC,1,1,1,1,FINISHED,D,Championship
+2024-25_Championship_Pre_Hul_26/12/2024,2024-25,,26/12/2024,Preston North End FC,Hull City AFC,1,0,1,0,FINISHED,H,Championship
+2024-25_Championship_Cov_Ply_26/12/2024,2024-25,,26/12/2024,Coventry City FC,Plymouth,4,0,4,0,FINISHED,H,Championship
+2025-26_Championship_Mil_Ips_26/12/2025,2025-26,,26/12/2025,Millwall FC,Ipswich Town FC,0,0,0,0,FINISHED,D,Championship
+2025-26_Championship_Cov_Swa_26/12/2025,2025-26,,26/12/2025,Coventry City FC,Swansea City AFC,1,0,1,0,FINISHED,H,Championship
+2025-26_Championship_She_Hul_26/12/2025,2025-26,,26/12/2025,Sheffield Wednesday FC,Hull City AFC,2,2,2,2,FINISHED,D,Championship
+2020-21_Championship_Cov_She_27/01/2021,2020-21,,27/01/2021,Coventry City FC,Sheffield Wednesday FC,2,0,2,0,FINISHED,H,Championship
+2020-21_Championship_Bla_Cov_27/02/2021,2020-21,,27/02/2021,Blackburn Rovers FC,Coventry City FC,1,1,1,1,FINISHED,D,Championship
+2023-24_Championship_Hul_Ips_27/04/2024,2023-24,,27/04/2024,Hull City AFC,Ipswich Town FC,3,3,3,3,FINISHED,D,Championship
+2023-24_Championship_Bla_Cov_27/04/2024,2023-24,,27/04/2024,Blackburn Rovers FC,Coventry City FC,0,0,0,0,FINISHED,D,Championship
+2016-17_PL_Hul_Man_27/08/16,2016-17,,27/08/16,Hull City AFC,Manchester United FC,0,1,0,1,FINISHED,A,PL
+2022-23_Championship_Hul_Cov_27/08/2022,2022-23,,27/08/2022,Hull City AFC,Coventry City FC,3,2,3,2,FINISHED,H,Championship
+2014-15_PL_Hul_Man_27/09/14,2014-15,,27/09/14,Hull City AFC,Manchester City FC,2,4,2,4,FINISHED,A,PL
+2025-26_Championship_Ips_Por_27/09/2025,2025-26,,27/09/2025,Ipswich Town FC,Portsmouth,2,1,2,1,FINISHED,H,Championship
+2025-26_Championship_Wat_Hul_27/09/2025,2025-26,,27/09/2025,Watford FC,Hull City AFC,2,1,2,1,FINISHED,H,Championship
+2025-26_Championship_Cov_Bir_27/09/2025,2025-26,,27/09/2025,Coventry City FC,Birmingham City FC,3,0,3,0,FINISHED,H,Championship
+2013-14_PL_Tot_Hul_27/10/13,2013-14,,27/10/13,Tottenham Hotspur FC,Hull City AFC,1,0,1,0,FINISHED,H,PL
+2020-21_Championship_Mid_Cov_27/10/2020,2020-21,,27/10/2020,Middlesbrough FC,Coventry City FC,2,0,2,0,FINISHED,H,Championship
+2021-22_Championship_AFC_Cov_27/11/2021,2021-22,,27/11/2021,AFC Bournemouth,Coventry City FC,2,2,2,2,FINISHED,D,Championship
+2021-22_Championship_Hul_Mil_27/11/2021,2021-22,,27/11/2021,Hull City AFC,Millwall FC,2,1,2,1,FINISHED,H,Championship
+2024-25_PL_Ars_Ips_27/12/2024,2024-25,,27/12/2024,Arsenal FC,Ipswich Town FC,1,0,1,0,FINISHED,H,PL
+2013-14_PL_Cry_Hul_28/01/14,2013-14,,28/01/14,Crystal Palace FC,Hull City AFC,1,0,1,0,FINISHED,H,PL
+2022-23_Championship_Hul_Que_28/01/2023,2022-23,,28/01/2023,Hull City AFC,Queens Park Rangers FC,3,0,3,0,FINISHED,H,Championship
+2022-23_Championship_Cov_Hud_28/01/2023,2022-23,,28/01/2023,Coventry City FC,Huddersfield Town AFC,2,0,2,0,FINISHED,H,Championship
+2014-15_PL_Sto_Hul_28/02/15,2014-15,,28/02/15,Stoke City FC,Hull City AFC,1,0,1,0,FINISHED,H,PL
+2022-23_Championship_Pre_Cov_28/02/2023,2022-23,,28/02/2023,Preston North End FC,Coventry City FC,0,0,0,0,FINISHED,D,Championship
+2025-26_Championship_Cov_Sto_28/02/2026,2025-26,,28/02/2026,Coventry City FC,Stoke City FC,2,1,2,1,FINISHED,H,Championship
+2025-26_Championship_Por_Hul_28/02/2026,2025-26,,28/02/2026,Portsmouth,Hull City AFC,0,1,0,1,FINISHED,A,Championship
+2025-26_Championship_Ips_Swa_28/02/2026,2025-26,,28/02/2026,Ipswich Town FC,Swansea City AFC,3,0,3,0,FINISHED,H,Championship
+2024-25_Championship_She_Cov_28/03/2025,2024-25,,28/03/2025,Sheffield United FC,Coventry City FC,3,1,3,1,FINISHED,H,Championship
+2014-15_PL_Hul_Liv_28/04/15,2014-15,,28/04/15,Hull City AFC,Liverpool FC,1,0,1,0,FINISHED,H,PL
+2025-26_Championship_Sou_Ips_28/04/2026,2025-26,,28/04/2026,Southampton FC,Ipswich Town FC,2,2,2,2,FINISHED,D,Championship
+2021-22_Championship_Hul_AFC_28/08/2021,2021-22,,28/08/2021,Hull City AFC,AFC Bournemouth,0,0,0,0,FINISHED,D,Championship
+2021-22_Championship_Que_Cov_28/08/2021,2021-22,,28/08/2021,Queens Park Rangers FC,Coventry City FC,2,0,2,0,FINISHED,H,Championship
+2013-14_PL_Hul_Wes_28/09/13,2013-14,,28/09/13,Hull City AFC,West Ham United FC,1,0,1,0,FINISHED,H,PL
+2021-22_Championship_Hul_Bla_28/09/2021,2021-22,,28/09/2021,Hull City AFC,Blackpool FC,1,1,1,1,FINISHED,D,Championship
+2024-25_Championship_Hul_Car_28/09/2024,2024-25,,28/09/2024,Hull City AFC,Cardiff City FC,4,1,4,1,FINISHED,H,Championship
+2024-25_Championship_Lee_Cov_28/09/2024,2024-25,,28/09/2024,Leeds United FC,Coventry City FC,3,0,3,0,FINISHED,H,Championship
+2023-24_Championship_Hul_Pre_28/10/2023,2023-24,,28/10/2023,Hull City AFC,Preston North End FC,1,0,1,0,FINISHED,H,Championship
+2023-24_Championship_Ips_Ply_28/10/2023,2023-24,,28/10/2023,Ipswich Town FC,Plymouth,3,2,3,2,FINISHED,H,Championship
+2020-21_Championship_Nor_Cov_28/11/2020,2020-21,,28/11/2020,Norwich City FC,Coventry City FC,1,1,1,1,FINISHED,D,Championship
+2023-24_Championship_Hul_Rot_28/11/2023,2023-24,,28/11/2023,Hull City AFC,Rotherham United FC,4,1,4,1,FINISHED,H,Championship
+2023-24_Championship_Cov_Ply_28/11/2023,2023-24,,28/11/2023,Coventry City FC,Plymouth,1,0,1,0,FINISHED,H,Championship
+2025-26_Championship_Oxf_Ips_28/11/2025,2025-26,,28/11/2025,Oxford,Ipswich Town FC,2,1,2,1,FINISHED,H,Championship
+2013-14_PL_Hul_Ful_28/12/13,2013-14,,28/12/13,Hull City AFC,Fulham FC,6,0,6,0,FINISHED,H,PL
+2014-15_PL_Hul_Lei_28/12/14,2014-15,,28/12/14,Hull City AFC,Leicester City FC,0,1,0,1,FINISHED,A,PL
+2021-22_Championship_Mid_Cov_29/01/2022,2021-22,,29/01/2022,Middlesbrough FC,Coventry City FC,1,0,1,0,FINISHED,H,Championship
+2021-22_Championship_Hul_Swa_29/01/2022,2021-22,,29/01/2022,Hull City AFC,Swansea City AFC,2,0,2,0,FINISHED,H,Championship
+2013-14_PL_Sto_Hul_29/03/14,2013-14,,29/03/14,Stoke City FC,Hull City AFC,1,0,1,0,FINISHED,H,PL
+2023-24_Championship_Bla_Ips_29/03/2024,2023-24,,29/03/2024,Blackburn Rovers FC,Ipswich Town FC,0,1,0,1,FINISHED,A,Championship
+2023-24_Championship_Hul_Sto_29/03/2024,2023-24,,29/03/2024,Hull City AFC,Stoke City FC,0,2,0,2,FINISHED,A,Championship
+2023-24_Championship_Hud_Cov_29/03/2024,2023-24,,29/03/2024,Huddersfield Town AFC,Coventry City FC,1,3,1,3,FINISHED,A,Championship
+2024-25_Championship_Hul_Lut_29/03/2025,2024-25,,29/03/2025,Hull City AFC,Luton Town FC,0,1,0,1,FINISHED,A,Championship
+2016-17_PL_Sou_Hul_29/04/17,2016-17,,29/04/17,Southampton FC,Hull City AFC,0,0,0,0,FINISHED,D,PL
+2022-23_Championship_Hul_Swa_29/04/2023,2022-23,,29/04/2023,Hull City AFC,Swansea City AFC,1,1,1,1,FINISHED,D,Championship
+2022-23_Championship_Cov_Bir_29/04/2023,2022-23,,29/04/2023,Coventry City FC,Birmingham City FC,2,0,2,0,FINISHED,H,Championship
+2021-22_Championship_Lut_Cov_29/09/2021,2021-22,,29/09/2021,Luton Town FC,Coventry City FC,5,0,5,0,FINISHED,H,Championship
+2024-25_PL_Ips_Ast_29/09/2024,2024-25,,29/09/2024,Ipswich Town FC,Aston Villa FC,2,2,2,2,FINISHED,D,PL
+2016-17_PL_Wat_Hul_29/10/16,2016-17,,29/10/16,Watford FC,Hull City AFC,1,0,1,0,FINISHED,H,PL
+2022-23_Championship_Cov_Bla_29/10/2022,2022-23,,29/10/2022,Coventry City FC,Blackpool FC,1,2,1,2,FINISHED,A,Championship
+2022-23_Championship_Hul_Bla_29/10/2022,2022-23,,29/10/2022,Hull City AFC,Blackburn Rovers FC,0,1,0,1,FINISHED,A,Championship
+2014-15_PL_Man_Hul_29/11/14,2014-15,,29/11/14,Manchester United FC,Hull City AFC,3,0,3,0,FINISHED,H,PL
+2023-24_Championship_Ips_Mil_29/11/2023,2023-24,,29/11/2023,Ipswich Town FC,Millwall FC,3,1,3,1,FINISHED,H,Championship
+2025-26_Championship_Sto_Hul_29/11/2025,2025-26,,29/11/2025,Stoke City FC,Hull City AFC,1,2,1,2,FINISHED,A,Championship
+2025-26_Championship_Cov_Cha_29/11/2025,2025-26,,29/11/2025,Coventry City FC,Charlton Athletic FC,3,1,3,1,FINISHED,H,Championship
+2020-21_Championship_Pre_Cov_29/12/2020,2020-21,,29/12/2020,Preston North End FC,Coventry City FC,2,0,2,0,FINISHED,H,Championship
+2021-22_Championship_Cov_Mil_29/12/2021,2021-22,,29/12/2021,Coventry City FC,Millwall FC,0,1,0,1,FINISHED,A,Championship
+2022-23_Championship_Cov_Car_29/12/2022,2022-23,,29/12/2022,Coventry City FC,Cardiff City FC,0,0,0,0,FINISHED,D,Championship
+2023-24_Championship_Hul_Bla_29/12/2023,2023-24,,29/12/2023,Hull City AFC,Blackburn Rovers FC,3,2,3,2,FINISHED,H,Championship
+2023-24_Championship_Ips_Que_29/12/2023,2023-24,,29/12/2023,Ipswich Town FC,Queens Park Rangers FC,0,0,0,0,FINISHED,D,Championship
+2023-24_Championship_Cov_Swa_29/12/2023,2023-24,,29/12/2023,Coventry City FC,Swansea City AFC,2,2,2,2,FINISHED,D,Championship
+2024-25_Championship_Bla_Hul_29/12/2024,2024-25,,29/12/2024,Blackburn Rovers FC,Hull City AFC,0,1,0,1,FINISHED,A,Championship
+2024-25_Championship_Cov_Mil_29/12/2024,2024-25,,29/12/2024,Coventry City FC,Millwall FC,0,0,0,0,FINISHED,D,Championship
+2025-26_Championship_Mid_Hul_29/12/2025,2025-26,,29/12/2025,Middlesbrough FC,Hull City AFC,0,1,0,1,FINISHED,A,Championship
+2025-26_Championship_Cov_Ips_29/12/2025,2025-26,,29/12/2025,Coventry City FC,Ipswich Town FC,0,2,0,2,FINISHED,A,Championship
+2020-21_Championship_Bir_Cov_30/01/2021,2020-21,,30/01/2021,Birmingham City FC,Coventry City FC,1,1,1,1,FINISHED,D,Championship
+2023-24_Championship_Cov_Bri_30/01/2024,2023-24,,30/01/2024,Coventry City FC,Bristol City FC,2,2,2,2,FINISHED,D,Championship
+2021-22_Championship_Cov_Hud_30/04/2022,2021-22,,30/04/2022,Coventry City FC,Huddersfield Town AFC,1,2,1,2,FINISHED,A,Championship
+2021-22_Championship_Bri_Hul_30/04/2022,2021-22,,30/04/2022,Bristol City FC,Hull City AFC,5,0,5,0,FINISHED,H,Championship
+2023-24_Championship_Cov_Ips_30/04/2024,2023-24,,30/04/2024,Coventry City FC,Ipswich Town FC,1,2,1,2,FINISHED,A,Championship
+2022-23_Championship_Hul_Bri_30/07/2022,2022-23,,30/07/2022,Hull City AFC,Bristol City FC,2,1,2,1,FINISHED,H,Championship
+2022-23_Championship_Que_Hul_30/08/2022,2022-23,,30/08/2022,Queens Park Rangers FC,Hull City AFC,3,1,3,1,FINISHED,H,Championship
+2025-26_Championship_Oxf_Cov_30/08/2025,2025-26,,30/08/2025,Oxford,Coventry City FC,2,2,2,2,FINISHED,D,Championship
+2025-26_Championship_Ips_Der_30/08/2025,2025-26,,30/08/2025,Ipswich Town FC,Derby County FC,2,2,2,2,FINISHED,D,Championship
+2025-26_Championship_Bri_Hul_30/08/2025,2025-26,,30/08/2025,Bristol City FC,Hull City AFC,4,2,4,2,FINISHED,H,Championship
+2022-23_Championship_Hul_Lut_30/09/2022,2022-23,,30/09/2022,Hull City AFC,Luton Town FC,0,2,0,2,FINISHED,A,Championship
+2023-24_Championship_Que_Cov_30/09/2023,2023-24,,30/09/2023,Queens Park Rangers FC,Coventry City FC,1,3,1,3,FINISHED,A,Championship
+2023-24_Championship_Hul_Ply_30/09/2023,2023-24,,30/09/2023,Hull City AFC,Plymouth,1,1,1,1,FINISHED,D,Championship
+2023-24_Championship_Hud_Ips_30/09/2023,2023-24,,30/09/2023,Huddersfield Town AFC,Ipswich Town FC,1,1,1,1,FINISHED,D,Championship
+2025-26_Championship_Bri_Ips_30/09/2025,2025-26,,30/09/2025,Bristol City FC,Ipswich Town FC,1,1,1,1,FINISHED,D,Championship
+2025-26_Championship_Hul_Pre_30/09/2025,2025-26,,30/09/2025,Hull City AFC,Preston North End FC,2,2,2,2,FINISHED,D,Championship
+2020-21_Championship_Cov_Rea_30/10/2020,2020-21,,30/10/2020,Coventry City FC,Reading FC,3,2,3,2,FINISHED,H,Championship
+2021-22_Championship_Hul_Cov_30/10/2021,2021-22,,30/10/2021,Hull City AFC,Coventry City FC,0,1,0,1,FINISHED,A,Championship
+2023-24_Championship_Cov_Wes_30/10/2023,2023-24,,30/10/2023,Coventry City FC,West Bromwich Albion FC,0,2,0,2,FINISHED,A,Championship
+2024-25_Championship_Cov_Car_30/11/2024,2024-25,,30/11/2024,Coventry City FC,Cardiff City FC,2,2,2,2,FINISHED,D,Championship
+2024-25_Championship_Mid_Hul_30/11/2024,2024-25,,30/11/2024,Middlesbrough FC,Hull City AFC,3,1,3,1,FINISHED,H,Championship
+2024-25_PL_Not_Ips_30/11/2024,2024-25,,30/11/2024,Nottingham Forest FC,Ipswich Town FC,1,0,1,0,FINISHED,H,PL
+2016-17_PL_Hul_Eve_30/12/16,2016-17,,30/12/16,Hull City AFC,Everton FC,2,2,2,2,FINISHED,D,PL
+2022-23_Championship_Bir_Hul_30/12/2022,2022-23,,30/12/2022,Birmingham City FC,Hull City AFC,0,1,0,1,FINISHED,A,Championship
+2024-25_PL_Ips_Che_30/12/2024,2024-25,,30/12/2024,Ipswich Town FC,Chelsea FC,2,0,2,0,FINISHED,H,PL
+2014-15_PL_Hul_New_31/01/15,2014-15,,31/01/15,Hull City AFC,Newcastle United FC,0,3,0,3,FINISHED,A,PL
+2025-26_Championship_Bla_Hul_31/01/2026,2025-26,,31/01/2026,Blackburn Rovers FC,Hull City AFC,0,1,0,1,FINISHED,A,Championship
+2025-26_Championship_Ips_Pre_31/01/2026,2025-26,,31/01/2026,Ipswich Town FC,Preston North End FC,1,1,1,1,FINISHED,D,Championship
+2025-26_Championship_Que_Cov_31/01/2026,2025-26,,31/01/2026,Queens Park Rangers FC,Coventry City FC,2,1,2,1,FINISHED,H,Championship
+2022-23_Championship_Sun_Cov_31/07/2022,2022-23,,31/07/2022,Sunderland AFC,Coventry City FC,1,1,1,1,FINISHED,D,Championship
+2013-14_PL_Man_Hul_31/08/13,2013-14,,31/08/13,Manchester City FC,Hull City AFC,2,0,2,0,FINISHED,H,PL
+2014-15_PL_Ast_Hul_31/08/14,2014-15,,31/08/14,Aston Villa FC,Hull City AFC,2,1,2,1,FINISHED,H,PL
+2022-23_Championship_Cov_Pre_31/08/2022,2022-23,,31/08/2022,Coventry City FC,Preston North End FC,0,1,0,1,FINISHED,A,Championship
+2024-25_PL_Ips_Ful_31/08/2024,2024-25,,31/08/2024,Ipswich Town FC,Fulham FC,1,1,1,1,FINISHED,D,PL
+2024-25_Championship_Cov_Nor_31/08/2024,2024-25,,31/08/2024,Coventry City FC,Norwich City FC,0,1,0,1,FINISHED,A,Championship
+2024-25_Championship_Lee_Hul_31/08/2024,2024-25,,31/08/2024,Leeds United FC,Hull City AFC,2,0,2,0,FINISHED,H,Championship
+2025-26_Championship_Wre_Cov_31/10/2025,2025-26,,31/10/2025,Wrexham AFC,Coventry City FC,3,2,3,2,FINISHED,H,Championship

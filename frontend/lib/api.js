@@ -42,20 +42,20 @@ export const getTeams = async () => {
       'Brentford FC',
       'Brighton & Hove Albion FC',
       'Chelsea FC',
+      'Coventry City FC',
       'Crystal Palace FC',
       'Everton FC',
       'Fulham FC',
+      'Hull City AFC',
       'Ipswich Town FC',
-      'Leicester City FC',
+      'Leeds United FC',
       'Liverpool FC',
       'Manchester City FC',
       'Manchester United FC',
       'Newcastle United FC',
       'Nottingham Forest FC',
-      'Southampton FC',
+      'Sunderland AFC',
       'Tottenham Hotspur FC',
-      'West Ham United FC',
-      'Wolverhampton Wanderers FC'
     ];
   }
 };
@@ -84,5 +84,42 @@ export const getModelInfo = async () => {
       base_model: { accuracy: '47.5%', features: 86 },
       lineup_model: { accuracy: '47.5%', features: 97 }
     };
+  }
+};
+
+/**
+ * Fetch the list of historical seasons available in the database.
+ * Returns: { seasons: [{ season: "2020-21", season_year: 2020, team_count: 20 }, ...] }
+ */
+export const getAvailableSeasons = async () => {
+  try {
+    const response = await axios.get(`${API_BASE_URL}/standings/seasons`, {
+      headers: getApiHeaders()
+    });
+    return response.data;
+  } catch (error) {
+    console.error('Available seasons API error:', error);
+    return { seasons: [] };
+  }
+};
+
+/**
+ * Fetch final standings for a specific historical PL season.
+ * @param {string} season  e.g. "2020-21"
+ * Returns: { season, standings: [...], last_updated }
+ */
+export const getHistoricalStandings = async (season) => {
+  try {
+    const response = await axios.get(
+      `${API_BASE_URL}/standings/history`,
+      {
+        params: { season },
+        headers: getApiHeaders()
+      }
+    );
+    return response.data;
+  } catch (error) {
+    console.error(`Historical standings API error (${season}):`, error);
+    return null;
   }
 };

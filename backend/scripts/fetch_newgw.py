@@ -47,7 +47,7 @@ def fetch_latest_pl_matches():
     
     try:
         print(f"🌐 Fetching from: {url}")
-        response = requests.get(url, headers=headers, params={"season": 2025})
+        response = requests.get(url, headers=headers, params={"season": 2026})
         response.raise_for_status()
         data = response.json()
         
@@ -60,7 +60,7 @@ def fetch_latest_pl_matches():
             if match["status"] == "FINISHED":
                 processed_matches.append({
                     "match_date": match["utcDate"],
-                    "season": "2025-26",
+                    "season": "2026-27",
                     "gameweek": match["matchday"],
                     "home_team": match["homeTeam"]["name"],
                     "away_team": match["awayTeam"]["name"],
@@ -84,11 +84,14 @@ def fetch_latest_pl_matches():
         df = pd.DataFrame(processed_matches)
         
         # Save to CSV
-        output_file = DATA_DIR / "pl_2025_26_completed_matches.csv"
+        output_file = DATA_DIR / "pl_2026_27_completed_matches.csv"
         df.to_csv(output_file, index=False)
         
         print(f"\n💾 Saved {len(df)} completed matches to:")
         print(f"   {output_file}")
+
+        # Also upsert into actual table (season-safe: only touches 2026-27 rows)
+        _upsert_actuals_to_db(processed_matches)
         
         # Display statistics
         print(f"\n📊 MATCH STATISTICS:")
@@ -116,6 +119,74 @@ def fetch_latest_pl_matches():
     except requests.exceptions.RequestException as e:
         print(f"❌ Error fetching data: {e}")
         sys.exit(1)
+
+
+def _upsert_actuals_to_db(matches: list):
+    """
+    Upsert a list of finished 2026-27 matches into the actual DB table.
+    Queries by (season, home_team, away_team, gameweek) so it never touches
+    2025-26 or earlier rows even if the same fixture appears in both seasons.
+    """
+    try:
+        sys.path.insert(0, str(BACKEND_DIR.parent))
+        from backend.database import Actual, get_db_session
+        from datetime import datetime as _dt
+
+        db = get_db_session()
+        upserted = 0
+        for m in matches:
+            home   = m['home_team']
+            away   = m['away_team']
+            gw     = int(m['gameweek'])
+            hg     = int(m['home_goals'])
+            ag     = int(m['away_goals'])
+            status = m.get('status', 'FINISHED')
+            outcome = 'Home Win' if hg > ag else ('Away Win' if ag > hg else 'Draw')
+            match_date = None
+            try:
+                match_date = _dt.fromisoformat(str(m['match_date']).replace('Z', '+00:00'))
+            except Exception:
+                pass
+
+            # Canonical match_id: prefer existing row's id, then API id, then fallback
+            api_id = str(m.get('match_id', ''))
+
+            rec = db.query(Actual).filter(
+                Actual.season    == '2026-27',
+                Actual.home_team == home,
+                Actual.away_team == away,
+                Actual.gameweek  == gw,
+            ).first()
+
+            if rec:
+                rec.actual_home_goals = hg
+                rec.actual_away_goals = ag
+                rec.actual_outcome    = outcome
+                rec.status            = status
+                rec.last_api_update   = _dt.utcnow()
+                if match_date:
+                    rec.match_date = match_date
+            else:
+                db.add(Actual(
+                    match_id          = api_id or f"2627_{gw}_{home[:3]}_{away[:3]}",
+                    home_team         = home,
+                    away_team         = away,
+                    gameweek          = gw,
+                    match_date        = match_date,
+                    season            = '2026-27',
+                    actual_home_goals = hg,
+                    actual_away_goals = ag,
+                    actual_outcome    = outcome,
+                    status            = status,
+                    last_api_update   = _dt.utcnow(),
+                ))
+            upserted += 1
+
+        db.commit()
+        db.close()
+        print(f"✅ Upserted {upserted} matches into actual table (2026-27)")
+    except Exception as e:
+        print(f"⚠️  DB upsert skipped: {e}")
 
 
 def retrain_models():
