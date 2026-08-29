@@ -209,14 +209,15 @@ class FootballAPI:
             return []
 
     def get_fpl_current_gameweek(self) -> Optional[int]:
-        """Return the current/upcoming GW from FPL bootstrap-static."""
+        """Return the active/current GW from FPL bootstrap-static.
+        Prefers is_current (active); falls back to is_next (upcoming)."""
         bootstrap = self._get_fpl_bootstrap()
         if bootstrap:
             for event in bootstrap.get('events', []):
-                if event.get('is_next'):
+                if event.get('is_current'):
                     return event['id']
             for event in bootstrap.get('events', []):
-                if event.get('is_current'):
+                if event.get('is_next'):
                     return event['id']
         return None
 
@@ -355,18 +356,39 @@ class FootballAPI:
         return matches
     
     def get_current_gameweek(self) -> int:
-        """Get current gameweek number"""
-        # Check config file — try both paths (required/data and data)
+        """Get current gameweek — FPL bootstrap is authoritative, config.json is fallback."""
+        # 1. FPL bootstrap (free, always up-to-date with the real season)
+        try:
+            gw = self.get_fpl_current_gameweek()
+            if gw:
+                # Also write back to config so other consumers stay in sync
+                base = Path(__file__).parent.parent
+                for cfg_path in [base / 'required' / 'data' / 'config.json',
+                                  base / 'data' / 'config.json']:
+                    if cfg_path.exists():
+                        try:
+                            with open(cfg_path, 'r') as f:
+                                cfg = json.load(f)
+                            if cfg.get('current_gameweek') != gw:
+                                cfg['current_gameweek'] = gw
+                                with open(cfg_path, 'w') as f:
+                                    json.dump(cfg, f, indent=2)
+                        except Exception:
+                            pass
+                return gw
+        except Exception:
+            pass
+
+        # 2. Local config fallback
         base = Path(__file__).parent.parent
-        for config_path in [base / 'required' / 'data' / 'config.json', base / 'data' / 'config.json']:
+        for config_path in [base / 'required' / 'data' / 'config.json',
+                             base / 'data' / 'config.json']:
             try:
                 if config_path.exists():
                     with open(config_path, 'r') as f:
-                        config = json.load(f)
-                        return config.get('current_gameweek', 30)
+                        return json.load(f).get('current_gameweek', 1)
             except Exception:
                 pass
-        # Default to gameweek 1 for 2026-27 season
         return 1
     
     def _get_fpl_standings(self) -> Optional[List[Dict]]:
