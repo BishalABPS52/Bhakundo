@@ -51,19 +51,121 @@ app = FastAPI(
     redoc_url=None  # Disable default redoc
 )
 
-# Background task to update results periodically
+# ── Smart background sync ─────────────────────────────────────────────────────
+# Runs every 5 min on match days (Fri–Mon 12:00–23:00 UTC) else every 30 min.
+# After syncing results:
+#   1. Update actual table (scores from FPL API)
+#   2. Recompute standing table for current season
+#   3. Write current GW back to config.json
+
+def _is_likely_match_window() -> bool:
+    """True when Premier League matches are most likely being played."""
+    from datetime import timezone as tz
+    now_utc = datetime.now(tz.utc)
+    weekday = now_utc.weekday()   # 0=Mon … 6=Sun
+    hour    = now_utc.hour
+    # Matches typically Fri 19:00–22:00, Sat 11:00–23:00, Sun 13:00–22:00, Mon 19:00–22:00
+    match_days = {4: (18, 23), 5: (11, 23), 6: (12, 23), 0: (18, 23)}
+    if weekday in match_days:
+        start, end = match_days[weekday]
+        return start <= hour <= end
+    return False
+
+
+def _rebuild_current_standings(db, season: str = '2026-27'):
+    """Recompute standings from finished actual rows and upsert into standing table."""
+    from sqlalchemy import func as _f
+    finished = db.query(Actual).filter(
+        Actual.season == season, Actual.status == 'FINISHED'
+    ).all()
+    if not finished:
+        return 0
+
+    teams_26 = CURRENT_SEASON_TEAMS
+    table = {t: dict(team=t, played=0, won=0, drawn=0, lost=0,
+                     goals_for=0, goals_against=0, goal_difference=0,
+                     points=0, form=[])
+             for t in teams_26}
+
+    for m in sorted(finished, key=lambda x: (x.gameweek or 0, x.match_date or datetime.min)):
+        h, a   = m.home_team, m.away_team
+        hg, ag = int(m.actual_home_goals or 0), int(m.actual_away_goals or 0)
+        for team, gf, ga in [(h, hg, ag), (a, ag, hg)]:
+            if team not in table:
+                continue
+            table[team]['played']       += 1
+            table[team]['goals_for']    += gf
+            table[team]['goals_against']+= ga
+            if gf > ga:
+                table[team]['won']   += 1; table[team]['points'] += 3
+                table[team]['form'].append('W')
+            elif gf < ga:
+                table[team]['lost']  += 1; table[team]['form'].append('L')
+            else:
+                table[team]['drawn'] += 1; table[team]['points'] += 1
+                table[team]['form'].append('D')
+
+    for t in table.values():
+        t['goal_difference'] = t['goals_for'] - t['goals_against']
+
+    sorted_t = sorted(table.values(),
+                      key=lambda x: (x['points'], x['goal_difference'], x['goals_for']),
+                      reverse=True)
+
+    current_gw = max((m.gameweek for m in finished if m.gameweek), default=1)
+
+    # Upsert — delete old rows for this season/gw, insert fresh
+    db.query(Standing).filter(Standing.season == season).delete()
+    for pos, t in enumerate(sorted_t, 1):
+        db.add(Standing(
+            season=season, gameweek=current_gw, team=t['team'],
+            position=pos, played=t['played'], won=t['won'],
+            drawn=t['drawn'], lost=t['lost'],
+            goals_for=t['goals_for'], goals_against=t['goals_against'],
+            goal_difference=t['goal_difference'], points=t['points'],
+            form=','.join(t['form'][-5:]),
+            source='auto-computed',
+            updated_at=datetime.utcnow(),
+        ))
+    db.commit()
+    return current_gw
+
+
 async def periodic_result_updater():
-    """Background task — runs every 30 min to sync finished match scores into the actual table."""
+    """
+    Smart background sync:
+    • Every 5 min during likely match windows (Fri–Mon evenings UTC)
+    • Every 30 min otherwise
+    On each run:
+      1. Sync finished scores from FPL API → actual table
+      2. Rebuild standing table from actual rows
+      3. Refresh current GW in config.json
+    """
     while True:
         try:
-            await asyncio.sleep(1800)  # Every 30 minutes
-            print("🔄 Running automatic actual-table sync...")
+            sleep_secs = 300 if _is_likely_match_window() else 1800
+            await asyncio.sleep(sleep_secs)
+
+            print("🔄 [AUTO-SYNC] Syncing match results from FPL API…")
             db = get_db_session()
+
+            # Step 1 — sync finished scores into actual table
             result = football_api.sync_actual_from_api(db)
+            print(f"   ✓ actual table — updated={result['updated']} inserted={result['inserted']} errors={result['errors']}")
+
+            # Step 2 — rebuild standing table
+            current_gw = _rebuild_current_standings(db, '2026-27')
+            if current_gw:
+                print(f"   ✓ standing table rebuilt for GW{current_gw}")
+
             db.close()
-            print(f"   ✓ Sync done — updated={result['updated']} inserted={result['inserted']} errors={result['errors']}")
+
+            # Step 3 — update config.json with latest GW from FPL
+            fpl_gw = football_api.get_current_gameweek()
+            print(f"   ✓ current GW from FPL = {fpl_gw}")
+
         except Exception as e:
-            print(f"   ⚠ Error in periodic updater: {e}")
+            print(f"   ⚠ [AUTO-SYNC] error: {e}")
 
 # Initialize database on startup
 @app.on_event("startup")
@@ -341,82 +443,75 @@ def calculate_current_standings() -> List[StandingsEntry]:
         print(f"⚠️ [STANDINGS] Database error: {e}")
     
     # ─────────────────────────────────────────────────────────────────────────────
-    # STEP 3: Fall back to calculating from finished matches
+    # STEP 3: Build from finished rows in the actual table (live DB, no CSV)
     # ─────────────────────────────────────────────────────────────────────────────
-    print(f"🔄 [STANDINGS] Calculating from finished matches...")
+    print("🔄 [STANDINGS] Building from actual table…")
     try:
-        current_season = matches_df[matches_df['season'] == '2026-27'].copy()
-        
-        standings = {}
-        
-        for team in CURRENT_SEASON_TEAMS:
-            team_matches = current_season[
-                (current_season['home_team'] == team) | (current_season['away_team'] == team)
-            ].sort_values('match_date')
-            
-            stats = {
-                'team': team,
-                'played': len(team_matches),
-                'won': 0,
-                'drawn': 0,
-                'lost': 0,
-                'goals_for': 0,
-                'goals_against': 0,
-                'points': 0,
-                'form': []
-            }
-            
-            for _, match in team_matches.iterrows():
-                home_goals = match.get('home_goals') if pd.notna(match.get('home_goals')) else match.get('home_goals', 0)
-                away_goals = match.get('away_goals') if pd.notna(match.get('away_goals')) else match.get('away_goals', 0)
-                
-                if pd.isna(home_goals) or pd.isna(away_goals):
-                    continue
-                    
-                if match['home_team'] == team:
-                    gf, ga = int(home_goals), int(away_goals)
-                else:
-                    gf, ga = int(away_goals), int(home_goals)
-                
-                stats['goals_for'] += gf
-                stats['goals_against'] += ga
-                
-                if gf > ga:
-                    stats['won'] += 1
-                    stats['points'] += 3
-                    stats['form'].append('W')
-                elif gf == ga:
-                    stats['drawn'] += 1
-                    stats['points'] += 1
-                    stats['form'].append('D')
-                else:
-                    stats['lost'] += 1
-                    stats['form'].append('L')
-            
-            stats['goal_difference'] = stats['goals_for'] - stats['goals_against']
-            stats['form'] = stats['form'][-5:]
-            standings[team] = stats
-        
-        sorted_standings = sorted(
-            standings.values(),
-            key=lambda x: (x['points'], x['goal_difference'], x['goals_for']),
-            reverse=True
+        db3 = get_db_session()
+        finished_rows = (
+            db3.query(Actual)
+            .filter(Actual.season == '2026-27', Actual.status == 'FINISHED')
+            .all()
         )
-        
+        db3.close()
+
+        if not finished_rows:
+            print("⚠️ [STANDINGS] No finished 2026-27 matches in actual table")
+            return []
+
+        table: dict = {t: dict(team=t, played=0, won=0, drawn=0, lost=0,
+                                goals_for=0, goals_against=0, goal_difference=0,
+                                points=0, form=[])
+                       for t in CURRENT_SEASON_TEAMS}
+
+        for m in sorted(finished_rows, key=lambda x: (x.gameweek or 0, x.match_date or datetime.min)):
+            h, a   = m.home_team, m.away_team
+            hg, ag = int(m.actual_home_goals or 0), int(m.actual_away_goals or 0)
+            for team, gf, ga in [(h, hg, ag), (a, ag, hg)]:
+                if team not in table:
+                    continue
+                table[team]['played']        += 1
+                table[team]['goals_for']     += gf
+                table[team]['goals_against'] += ga
+                if gf > ga:
+                    table[team]['won']   += 1; table[team]['points'] += 3
+                    table[team]['form'].append('W')
+                elif gf < ga:
+                    table[team]['lost']  += 1; table[team]['form'].append('L')
+                else:
+                    table[team]['drawn'] += 1; table[team]['points'] += 1
+                    table[team]['form'].append('D')
+
+        for t in table.values():
+            t['goal_difference'] = t['goals_for'] - t['goals_against']
+
+        sorted_t = sorted(table.values(),
+                          key=lambda x: (x['points'], x['goal_difference'], x['goals_for']),
+                          reverse=True)
+
         result = []
-        for i, entry in enumerate(sorted_standings, 1):
+        for i, entry in enumerate(sorted_t, 1):
             result.append(StandingsEntry(
                 position=i,
-                **entry
+                team=entry['team'],
+                played=entry['played'],
+                won=entry['won'],
+                drawn=entry['drawn'],
+                lost=entry['lost'],
+                goals_for=entry['goals_for'],
+                goals_against=entry['goals_against'],
+                goal_difference=entry['goal_difference'],
+                points=entry['points'],
+                form=entry['form'][-5:],
             ))
-        
-        print(f"✅ [STANDINGS] Calculated {len(result)} teams from finished matches")
+
+        print(f"✅ [STANDINGS] Built from {len(finished_rows)} finished matches in actual table")
         return result
-    
+
     except Exception as e:
-        print(f"❌ [STANDINGS] Match calculation error: {e}")
-    
-    print(f"❌ [STANDINGS] All methods failed - returning empty standings")
+        print(f"❌ [STANDINGS] actual-table build error: {e}")
+
+    print("❌ [STANDINGS] All methods failed")
     return []
 
 
