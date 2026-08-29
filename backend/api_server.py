@@ -230,25 +230,30 @@ try:
     
     # Load ensemble model (XGBoost + LightGBM weighted ensemble)
     ensemble_data = joblib.load(models_dir / 'pl_ensemble_model.pkl')
-    base_model = ensemble_data['models']  # [xgb_model, lgbm_model]
-    base_weights = ensemble_data['weights']  # Ensemble weights
-    base_scaler = ensemble_data['scaler']
-    base_features = ensemble_data['feature_columns']
+    base_model   = ensemble_data['models']   # [xgb, lgbm] or [xgb, lgbm, cat]
+    # v4 uses OOF meta_learner; v3 used simple weights — support both
+    base_weights = ensemble_data.get('weights')
+    if base_weights is None:
+        n = len(base_model)
+        base_weights = [1.0 / n] * n
+    base_meta_learner = ensemble_data.get('meta_learner')  # None for v3
+    base_scaler       = ensemble_data['scaler']
+    base_features     = ensemble_data['feature_columns']
     base_label_mapping = ensemble_data.get('reverse_mapping', {0: 'Home Win', 1: 'Draw', 2: 'Away Win'})
-    base_accuracies = ensemble_data.get('accuracies', {})
+    base_accuracies    = ensemble_data.get('accuracies', {})
     
     # Load score prediction model (XGBoost + LightGBM regression ensemble)
     score_model_data = joblib.load(models_dir / 'pl_score_model.pkl')
-    score_model_home = score_model_data['home_models']  # [xgb_score_home, lgbm_score_home]
-    score_model_away = score_model_data['away_models']  # [xgb_score_away, lgbm_score_away]
-    score_scaler = score_model_data['scaler']
-    score_features = score_model_data['feature_columns']
-    score_max_goals = score_model_data.get('max_goals', 9)
-    score_mae_home = score_model_data.get('mae_home', 0.5)
-    score_mae_away = score_model_data.get('mae_away', 0.5)
-    # Score ensemble uses equal weights (list format: [xgb, lgbm])
-    score_is_ensemble = True
-    score_ensemble_weights = [0.5, 0.5]  # Equal weight for XGBoost and LightGBM
+    score_model_home     = score_model_data['home_models']
+    score_model_away     = score_model_data['away_models']
+    score_scaler         = score_model_data['scaler']
+    score_features       = score_model_data['feature_columns']
+    score_max_goals      = score_model_data.get('max_goals', 9)
+    score_mae_home       = score_model_data.get('mae_home', 0.5)
+    score_mae_away       = score_model_data.get('mae_away', 0.5)
+    score_is_ensemble    = True
+    n_score = len(score_model_home)
+    score_ensemble_weights = [1.0 / n_score] * n_score  # equal weight for all models
     
     # Load lineup model
     lineup_data = joblib.load(models_dir / 'pl_lineup_model.pkl')
@@ -257,12 +262,15 @@ try:
     lineup_features = lineup_data['feature_columns']
     lineup_label_mapping = lineup_data.get('reverse_mapping', {0: 'Home Win', 1: 'Draw', 2: 'Away Win'})
     
-    print("✅ Optimized ensemble models (GW32+) loaded successfully")
-    print(f"📊 Outcome Features: {len(base_features)}")
-    print(f"🎯 Ensemble: XGBoost + LightGBM (Weights: {base_weights})")
+    n_models = len(base_model)
+    model_names = ensemble_data.get('model_names', ['XGBoost','LightGBM','CatBoost'][:n_models])
+    print(f"✅ Ensemble models loaded: {', '.join(model_names)}")
+    print(f"📊 Outcome features: {len(base_features)}  Score features: {len(score_features)}")
+    if base_meta_learner:
+        print(f"🔀 Stacking meta-learner: {type(base_meta_learner).__name__}")
     if base_accuracies:
-        print(f"   XGBoost: {base_accuracies.get('xgboost', 0):.4f}, LightGBM: {base_accuracies.get('lightgbm', 0):.4f}, Ensemble: {base_accuracies.get('ensemble', 0):.4f}")
-    print(f"⚽ Score Model: XGBoost + LightGBM (MAE Home: {score_mae_home:.3f}, Away: {score_mae_away:.3f})")
+        print(f"🎯 Ensemble accuracy: {base_accuracies.get('ensemble', 0):.4f}")
+    print(f"⚽ Score MAE — home: {score_mae_home:.3f}  away: {score_mae_away:.3f}")
     
     # Initialize ensemble predictor
     ensemble = AlignmentEnsemble()
@@ -1704,20 +1712,21 @@ async def predict_match(request: PredictionRequest, user: str = Depends(get_curr
 
         # STAGE 1: Get predictions from all models independently
 
-        # Base outcome prediction (ensemble: XGBoost + LightGBM)
+        # Base outcome prediction — supports v3 (weighted) and v4 (meta_learner) formats
         base_feature_vector = feature_df[base_features].values
         base_feature_scaled = base_scaler.transform(base_feature_vector)
-        
-        # Apply ensemble weights to base models [xgb_model, lgbm_model]
+
         if isinstance(base_model, list):
-            base_probas = []
-            for model in base_model:
-                proba = model.predict_proba(base_feature_scaled)[0]
-                base_probas.append(proba)
-            # Apply ensemble weights
-            base_proba = base_weights[0] * base_probas[0] + base_weights[1] * base_probas[1]
+            base_probas = [m.predict_proba(base_feature_scaled)[0] for m in base_model]
+            if base_meta_learner is not None:
+                # v4: use OOF stacking meta-learner
+                import numpy as _np
+                meta_in = _np.concatenate(base_probas).reshape(1, -1)
+                base_proba = base_meta_learner.predict_proba(meta_in)[0]
+            else:
+                # v3: weighted average
+                base_proba = sum(w * p for w, p in zip(base_weights, base_probas))
         else:
-            # Legacy: single model
             base_proba = base_model.predict_proba(base_feature_scaled)[0]
 
         # Lineup outcome prediction
