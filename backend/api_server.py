@@ -350,166 +350,147 @@ class StandingsEntry(BaseModel):
 
 def calculate_current_standings() -> List[StandingsEntry]:
     """
-    Get current standings with priority:
-    1. Try football-data.org API (live, most current)
-    2. Fall back to database — most recently stored gameweek (no API dependency)
-    3. Calculate from finished matches (last resort)
+    Get current 2026-27 standings.
+    Priority:
+    1. actual DB table  (live results, always correct season)
+    2. standing DB table (pre-computed snapshot)
+    3. football-data.org API  (only if returns sane 2026-27 data)
     """
-    # ─────────────────────────────────────────────────────────────────────────────
-    # STEP 1: Try football-data.org API (LIVE)
-    # ─────────────────────────────────────────────────────────────────────────────
+    # ── STEP 1: Build from actual table (most up-to-date, correct season) ──────
     try:
-        print(f"📡 [STANDINGS] Attempting football-data.org API...")
-        api_rows = football_api.get_standings()
-        if api_rows:
-            print(f"✅ [STANDINGS] Got {len(api_rows)} teams from API")
-            result = []
-            for row in api_rows:
-                form_raw = row.get('form', [])
-                if isinstance(form_raw, str):
-                    form = [x.strip() for x in form_raw.split(',') if x.strip() in {'W', 'D', 'L'}]
-                elif isinstance(form_raw, list):
-                    form = [str(x).strip() for x in form_raw if str(x).strip() in {'W', 'D', 'L'}]
-                else:
-                    form = []
+        db1 = get_db_session()
+        finished_rows = (
+            db1.query(Actual)
+            .filter(Actual.season == '2026-27', Actual.status == 'FINISHED')
+            .all()
+        )
+        db1.close()
 
-                result.append(StandingsEntry(
-                    position=int(row.get('position') or 0),
-                    team=row.get('team', ''),
-                    played=int(row.get('played') or 0),
-                    won=int(row.get('won') or 0),
-                    drawn=int(row.get('drawn') or 0),
-                    lost=int(row.get('lost') or 0),
-                    goals_for=int(row.get('gf', row.get('goals_for', 0)) or 0),
-                    goals_against=int(row.get('ga', row.get('goals_against', 0)) or 0),
-                    goal_difference=int(row.get('gd', row.get('goal_difference', 0)) or 0),
-                    points=int(row.get('points') or 0),
-                    form=form[-5:]
-                ))
+        if finished_rows:
+            table: dict = {t: dict(team=t, played=0, won=0, drawn=0, lost=0,
+                                    goals_for=0, goals_against=0, goal_difference=0,
+                                    points=0, form=[])
+                           for t in CURRENT_SEASON_TEAMS}
 
-            if result:
-                return sorted(result, key=lambda x: x.position)
+            for m in sorted(finished_rows,
+                            key=lambda x: (x.gameweek or 0, x.match_date or datetime.min)):
+                for team, gf, ga in [
+                    (m.home_team, int(m.actual_home_goals or 0), int(m.actual_away_goals or 0)),
+                    (m.away_team, int(m.actual_away_goals or 0), int(m.actual_home_goals or 0)),
+                ]:
+                    if team not in table:
+                        continue
+                    table[team]['played']        += 1
+                    table[team]['goals_for']     += gf
+                    table[team]['goals_against'] += ga
+                    if gf > ga:
+                        table[team]['won']   += 1; table[team]['points'] += 3
+                        table[team]['form'].append('W')
+                    elif gf < ga:
+                        table[team]['lost']  += 1; table[team]['form'].append('L')
+                    else:
+                        table[team]['drawn'] += 1; table[team]['points'] += 1
+                        table[team]['form'].append('D')
+
+            for t in table.values():
+                t['goal_difference'] = t['goals_for'] - t['goals_against']
+
+            sorted_t = sorted(table.values(),
+                              key=lambda x: (x['points'], x['goal_difference'], x['goals_for']),
+                              reverse=True)
+            result = [
+                StandingsEntry(
+                    position=i, team=t['team'], played=t['played'],
+                    won=t['won'], drawn=t['drawn'], lost=t['lost'],
+                    goals_for=t['goals_for'], goals_against=t['goals_against'],
+                    goal_difference=t['goal_difference'], points=t['points'],
+                    form=t['form'][-5:],
+                )
+                for i, t in enumerate(sorted_t, 1)
+            ]
+            print(f"✅ [STANDINGS] Built from {len(finished_rows)} finished 2026-27 matches")
+            return result
+        print("⚠️ [STANDINGS] No finished 2026-27 matches yet — returning pre-season table")
+        # Pre-season: return alphabetical roster with all zeros
+        return [
+            StandingsEntry(position=i, team=t, played=0, won=0, drawn=0, lost=0,
+                           goals_for=0, goals_against=0, goal_difference=0, points=0, form=[])
+            for i, t in enumerate(sorted(CURRENT_SEASON_TEAMS), 1)
+        ]
     except Exception as e:
-        print(f"⚠️ [STANDINGS] API error: {e}")
-    
-    # ─────────────────────────────────────────────────────────────────────────────
-    # STEP 2: Fall back to database standings
-    # ─────────────────────────────────────────────────────────────────────────────
+        print(f"⚠️ [STANDINGS] actual-table error: {e}")
+
+    # ── STEP 2: standing table snapshot (fast fallback) ────────────────────────
     try:
-        db = get_db_session()
+        db2 = get_db_session()
         from sqlalchemy import func as sa_func2
-        # Always use the most recently stored gameweek — no dependency on API current_gw
         latest_gw = (
-            db.query(sa_func2.max(Standing.gameweek))
+            db2.query(sa_func2.max(Standing.gameweek))
             .filter(Standing.season == '2026-27')
             .scalar()
         )
-        print(f"📚 [STANDINGS] DB fallback — latest stored GW: {latest_gw}")
-
-        standings_rows = []
         if latest_gw is not None:
-            standings_rows = (
-                db.query(Standing)
+            rows = (
+                db2.query(Standing)
                 .filter(Standing.season == '2026-27', Standing.gameweek == latest_gw)
                 .order_by(Standing.position)
                 .all()
             )
-
-        if standings_rows:
-            print(f"✅ [STANDINGS] Got {len(standings_rows)} teams from DB (GW{latest_gw})")
-            result = []
-            for row in standings_rows:
-                form_raw = row.form or ''
-                form = [x.strip() for x in form_raw.split(',') if x.strip() in {'W', 'D', 'L'}]
-                result.append(StandingsEntry(
-                    position=row.position,
-                    team=row.team,
-                    played=row.played,
-                    won=row.won,
-                    drawn=row.drawn,
-                    lost=row.lost,
-                    goals_for=row.goals_for,
-                    goals_against=row.goals_against,
-                    goal_difference=row.goal_difference,
-                    points=row.points,
-                    form=form[-5:]
-                ))
-            db.close()
-            return result
-
-        db.close()
-        print(f"⚠️ [STANDINGS] No standings stored in DB yet for 2026-27")
+            db2.close()
+            if rows:
+                result = []
+                for row in rows:
+                    form_raw = row.form or ''
+                    form = [x.strip() for x in form_raw.split(',') if x.strip() in {'W','D','L'}]
+                    result.append(StandingsEntry(
+                        position=row.position, team=row.team, played=row.played,
+                        won=row.won, drawn=row.drawn, lost=row.lost,
+                        goals_for=row.goals_for, goals_against=row.goals_against,
+                        goal_difference=row.goal_difference, points=row.points,
+                        form=form[-5:]
+                    ))
+                print(f"✅ [STANDINGS] DB snapshot GW{latest_gw}")
+                return result
+        db2.close()
     except Exception as e:
-        print(f"⚠️ [STANDINGS] Database error: {e}")
-    
-    # ─────────────────────────────────────────────────────────────────────────────
-    # STEP 3: Build from finished rows in the actual table (live DB, no CSV)
-    # ─────────────────────────────────────────────────────────────────────────────
-    print("🔄 [STANDINGS] Building from actual table…")
+        print(f"⚠️ [STANDINGS] standing-table error: {e}")
+
+    # ── STEP 3: External API — only accept if data looks like 2026-27 ──────────
     try:
-        db3 = get_db_session()
-        finished_rows = (
-            db3.query(Actual)
-            .filter(Actual.season == '2026-27', Actual.status == 'FINISHED')
-            .all()
-        )
-        db3.close()
-
-        if not finished_rows:
-            print("⚠️ [STANDINGS] No finished 2026-27 matches in actual table")
-            return []
-
-        table: dict = {t: dict(team=t, played=0, won=0, drawn=0, lost=0,
-                                goals_for=0, goals_against=0, goal_difference=0,
-                                points=0, form=[])
-                       for t in CURRENT_SEASON_TEAMS}
-
-        for m in sorted(finished_rows, key=lambda x: (x.gameweek or 0, x.match_date or datetime.min)):
-            h, a   = m.home_team, m.away_team
-            hg, ag = int(m.actual_home_goals or 0), int(m.actual_away_goals or 0)
-            for team, gf, ga in [(h, hg, ag), (a, ag, hg)]:
-                if team not in table:
-                    continue
-                table[team]['played']        += 1
-                table[team]['goals_for']     += gf
-                table[team]['goals_against'] += ga
-                if gf > ga:
-                    table[team]['won']   += 1; table[team]['points'] += 3
-                    table[team]['form'].append('W')
-                elif gf < ga:
-                    table[team]['lost']  += 1; table[team]['form'].append('L')
-                else:
-                    table[team]['drawn'] += 1; table[team]['points'] += 1
-                    table[team]['form'].append('D')
-
-        for t in table.values():
-            t['goal_difference'] = t['goals_for'] - t['goals_against']
-
-        sorted_t = sorted(table.values(),
-                          key=lambda x: (x['points'], x['goal_difference'], x['goals_for']),
-                          reverse=True)
-
-        result = []
-        for i, entry in enumerate(sorted_t, 1):
-            result.append(StandingsEntry(
-                position=i,
-                team=entry['team'],
-                played=entry['played'],
-                won=entry['won'],
-                drawn=entry['drawn'],
-                lost=entry['lost'],
-                goals_for=entry['goals_for'],
-                goals_against=entry['goals_against'],
-                goal_difference=entry['goal_difference'],
-                points=entry['points'],
-                form=entry['form'][-5:],
-            ))
-
-        print(f"✅ [STANDINGS] Built from {len(finished_rows)} finished matches in actual table")
-        return result
-
+        api_rows = football_api.get_standings()
+        if api_rows:
+            max_played = max((r.get('played', r.get('playedGames', 0)) or 0) for r in api_rows)
+            if max_played >= 38:
+                # Stale — football-data.org is returning last season's final table
+                print(f"⚠️ [STANDINGS] API returned stale data (played={max_played}), ignoring")
+            else:
+                result = []
+                for row in api_rows:
+                    form_raw = row.get('form', [])
+                    if isinstance(form_raw, str):
+                        form = [x.strip() for x in form_raw.split(',') if x.strip() in {'W','D','L'}]
+                    elif isinstance(form_raw, list):
+                        form = [str(x).strip() for x in form_raw if str(x).strip() in {'W','D','L'}]
+                    else:
+                        form = []
+                    result.append(StandingsEntry(
+                        position=int(row.get('position') or 0),
+                        team=row.get('team',''),
+                        played=int(row.get('played') or 0),
+                        won=int(row.get('won') or 0),
+                        drawn=int(row.get('drawn') or row.get('draw') or 0),
+                        lost=int(row.get('lost') or 0),
+                        goals_for=int(row.get('gf', row.get('goals_for', row.get('goalsFor', 0))) or 0),
+                        goals_against=int(row.get('ga', row.get('goals_against', row.get('goalsAgainst', 0))) or 0),
+                        goal_difference=int(row.get('gd', row.get('goal_difference', row.get('goalDifference', 0))) or 0),
+                        points=int(row.get('points') or 0),
+                        form=form[-5:]
+                    ))
+                if result:
+                    print(f"✅ [STANDINGS] External API: {len(result)} teams")
+                    return sorted(result, key=lambda x: x.position)
     except Exception as e:
-        print(f"❌ [STANDINGS] actual-table build error: {e}")
+        print(f"⚠️ [STANDINGS] external API error: {e}")
 
     print("❌ [STANDINGS] All methods failed")
     return []
@@ -1097,63 +1078,63 @@ async def get_teams(user: str = Depends(get_current_user)):
 @app.get("/smart-gameweek")
 async def get_smart_gameweek(user: str = Depends(get_current_user)):
     """
-    Auto-detect the last completed GW and upcoming GW.
-    Priority order:
-      1. Live football-data.org API (currentMatchday)
-      2. DB Actual table (max FINISHED gameweek)
-      3. config.json fallback
-    Also syncs config.json so the rest of the backend stays aligned.
+    Returns current and upcoming gameweek for 2026-27.
+    Priority: FPL bootstrap (authoritative) → DB actual table (2026-27 only) → config fallback.
     """
     try:
         from sqlalchemy import func as sa_func
         import json as _json
 
-        # 1. Try live API first — most reliable source of currentMatchday
-        season_info = football_api.get_season_info()
-        api_current_matchday = season_info.get('current_matchday')  # active/upcoming GW
-        api_source = season_info.get('source', 'config')
+        # 1. FPL bootstrap — always authoritative for current season
+        fpl_current = football_api.get_fpl_current_gameweek()  # is_current first
+        fpl_next    = None
+        try:
+            bs = football_api._get_fpl_bootstrap()
+            if bs:
+                for ev in bs.get('events', []):
+                    if ev.get('is_next'):
+                        fpl_next = ev['id']
+                        break
+        except Exception:
+            pass
 
-        # 2. DB: highest GW with FINISHED matches = last completed GW
+        # 2. DB: highest FINISHED GW for 2026-27 ONLY
         db = get_db_session()
         try:
             db_last_completed = (
                 db.query(sa_func.max(Actual.gameweek))
-                .filter(Actual.status == 'FINISHED')
+                .filter(Actual.season == '2026-27', Actual.status == 'FINISHED')
                 .scalar()
             )
         finally:
             db.close()
 
-        # Determine last_completed and upcoming:
-        # - If API says currentMatchday is X, then last_completed = X-1 (if X>1) or X
-        # - DB is ground-truth for what's actually finished
+        # Resolve last_completed and upcoming
         if db_last_completed:
             last_completed = int(db_last_completed)
-        elif api_current_matchday and api_source == 'api':
-            last_completed = max(int(api_current_matchday) - 1, 1)
+        elif fpl_current and fpl_current > 1:
+            last_completed = fpl_current - 1
         else:
-            last_completed = football_api.get_current_gameweek() - 1
+            last_completed = max((fpl_current or 1) - 1, 0)
 
-        # upcoming: prefer live API currentMatchday (it advances when a new GW starts)
-        if api_current_matchday and api_source == 'api':
-            upcoming = int(api_current_matchday)
-        else:
-            upcoming = min(last_completed + 1, 38)
+        # Upcoming = current active GW (fpl_current), or next if GW just finished
+        upcoming = fpl_current or (last_completed + 1)
+        upcoming = min(max(upcoming, 1), 38)
 
-        # Sync config.json so backend routing stays in sync
+        # Keep config.json in sync
         try:
             config_path = Path(__file__).parent.parent / 'required' / 'data' / 'config.json'
             with open(config_path, 'w') as f:
-                _json.dump({"current_gameweek": upcoming}, f)
+                _json.dump({'current_gameweek': upcoming, 'current_season': '2026-27'}, f)
         except Exception:
             pass
 
         return {
-            "last_completed_gameweek": last_completed,
-            "upcoming_gameweek": upcoming,
-            "results_gameweek": last_completed,
-            "fixtures_gameweek": upcoming,
-            "source": api_source,
+            'last_completed_gameweek': last_completed,
+            'upcoming_gameweek':       upcoming,
+            'results_gameweek':        last_completed,
+            'fixtures_gameweek':       upcoming,
+            'source': 'fpl' if fpl_current else 'db',
         }
     except Exception as e:
         raise HTTPException(status_code=500, detail=str(e))
