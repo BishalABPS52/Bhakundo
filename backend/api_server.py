@@ -131,41 +131,199 @@ def _rebuild_current_standings(db, season: str = '2026-27'):
     return current_gw
 
 
+# ── Auto-pipeline state ────────────────────────────────────────────────────────
+# Persisted to pipeline_state.json so retrains survive server restarts.
+_PIPELINE_STATE_FILE = Path(__file__).parent.parent / 'required' / 'data' / 'pipeline_state.json'
+_training_in_progress = False   # in-process guard (avoids concurrent retrains)
+
+def _load_pipeline_state() -> dict:
+    try:
+        if _PIPELINE_STATE_FILE.exists():
+            import json as _j
+            return _j.loads(_PIPELINE_STATE_FILE.read_text())
+    except Exception:
+        pass
+    return {'last_retrained_gw': 0, 'last_sync_time': None}
+
+def _save_pipeline_state(state: dict):
+    try:
+        import json as _j
+        _PIPELINE_STATE_FILE.write_text(_j.dumps(state, indent=2))
+    except Exception as e:
+        print(f"  ⚠ pipeline state save error: {e}")
+
+def _gw_complete(db, season: str = '2026-27', gw: int = None) -> bool:
+    """
+    Returns True when a GW is 'complete':
+    - All 10 matches FINISHED, OR
+    - 9+ FINISHED and the remaining match's kickoff was >52 h ago (postponed).
+    """
+    from sqlalchemy import func as _sf
+    if gw is None:
+        return False
+    rows = db.query(Actual).filter(
+        Actual.season == season, Actual.gameweek == gw
+    ).all()
+    if not rows:
+        return False
+    finished = sum(1 for r in rows if r.status == 'FINISHED')
+    if finished >= 10:
+        return True
+    if finished >= 9:
+        # Check if the unplayed match kickoff was long ago (likely postponed)
+        from datetime import timezone as _tz
+        unplayed = [r for r in rows if r.status != 'FINISHED' and r.match_date]
+        if unplayed:
+            oldest_kick = min(r.match_date for r in unplayed)
+            if oldest_kick.tzinfo is None:
+                oldest_kick = oldest_kick.replace(tzinfo=_tz.utc)
+            age_hours = (datetime.now(_tz.utc) - oldest_kick).total_seconds() / 3600
+            return age_hours > 52
+    return False
+
+def _update_training_csv(db, season: str = '2026-27'):
+    """Write completed 2026-27 matches to the training CSV so the model can learn from them."""
+    import pandas as _pd
+    finished = db.query(Actual).filter(
+        Actual.season == season, Actual.status == 'FINISHED'
+    ).order_by(Actual.gameweek, Actual.match_date).all()
+    if not finished:
+        return 0
+
+    raw_dir = Path(__file__).parent.parent / 'required' / 'data' / 'raw' / 'pl'
+    rows = []
+    for m in finished:
+        hg = int(m.actual_home_goals or 0)
+        ag = int(m.actual_away_goals or 0)
+        rows.append({
+            'match_id':   m.match_id,
+            'season':     season,
+            'gameweek':   m.gameweek,
+            'match_date': m.match_date.isoformat() if m.match_date else None,
+            'home_team':  m.home_team,
+            'away_team':  m.away_team,
+            'home_goals': hg,
+            'away_goals': ag,
+            'status':     'FINISHED',
+            'result':     'H' if hg > ag else ('A' if ag > hg else 'D'),
+        })
+    out = raw_dir / f'pl_{season.replace("-","_")}_completed_matches.csv'
+    _pd.DataFrame(rows).to_csv(out, index=False)
+    print(f"   ✓ Saved {len(rows)} {season} matches → {out.name}")
+    return len(rows)
+
+def _reload_models():
+    """Hot-reload model pkl files into the global variables after retraining."""
+    global base_model, base_weights, base_meta_learner, base_scaler, base_features
+    global score_model_home, score_model_away, score_scaler, score_features
+    global score_ensemble_weights, lineup_model, lineup_scaler, lineup_features
+    try:
+        models_dir = Path(__file__).parent.parent / 'required' / 'data' / 'models'
+        ens  = joblib.load(models_dir / 'pl_ensemble_model.pkl')
+        scr  = joblib.load(models_dir / 'pl_score_model.pkl')
+        lin  = joblib.load(models_dir / 'pl_lineup_model.pkl')
+
+        base_model        = ens['models']
+        base_weights      = ens.get('weights', [1/len(ens['models'])] * len(ens['models']))
+        base_meta_learner = ens.get('meta_learner')
+        base_scaler       = ens['scaler']
+        base_features     = ens['feature_columns']
+
+        score_model_home     = scr['home_models']
+        score_model_away     = scr['away_models']
+        score_scaler         = scr['scaler']
+        score_features       = scr['feature_columns']
+        n_sc = len(score_model_home)
+        score_ensemble_weights = [1.0 / n_sc] * n_sc
+
+        lineup_model    = lin['model']
+        lineup_scaler   = lin['scaler']
+        lineup_features = lin['feature_columns']
+
+        ts = ens.get('trained_at', '?')
+        print(f"   ✓ Models hot-reloaded (trained_at={ts})")
+    except Exception as e:
+        print(f"   ⚠ Model reload error: {e}")
+
+
 async def periodic_result_updater():
     """
-    Smart background sync:
-    • Every 5 min during likely match windows (Fri–Mon evenings UTC)
+    Smart background sync + auto-train pipeline:
+    • Every 5 min on match days  (Fri–Mon evenings UTC)
     • Every 30 min otherwise
-    On each run:
-      1. Sync finished scores from FPL API → actual table
-      2. Rebuild standing table from actual rows
-      3. Refresh current GW in config.json
+    Each cycle:
+      1. Sync FPL results → actual table
+      2. Rebuild standing table
+      3. Refresh GW in config.json
+      4. If a new GW just completed → update CSV + retrain model + hot-reload
     """
+    global _training_in_progress
     while True:
         try:
             sleep_secs = 300 if _is_likely_match_window() else 1800
             await asyncio.sleep(sleep_secs)
 
-            print("🔄 [AUTO-SYNC] Syncing match results from FPL API…")
+            print("🔄 [AUTO-SYNC] Syncing match results…")
             db = get_db_session()
 
-            # Step 1 — sync finished scores into actual table
+            # Step 1 — sync results
             result = football_api.sync_actual_from_api(db)
-            print(f"   ✓ actual table — updated={result['updated']} inserted={result['inserted']} errors={result['errors']}")
+            print(f"   ✓ actual  updated={result['updated']} inserted={result['inserted']}")
 
-            # Step 2 — rebuild standing table
+            # Step 2 — rebuild standings
             current_gw = _rebuild_current_standings(db, '2026-27')
             if current_gw:
-                print(f"   ✓ standing table rebuilt for GW{current_gw}")
+                print(f"   ✓ standings rebuilt GW{current_gw}")
 
-            db.close()
-
-            # Step 3 — update config.json with latest GW from FPL
+            # Step 3 — update config GW
             fpl_gw = football_api.get_current_gameweek()
-            print(f"   ✓ current GW from FPL = {fpl_gw}")
+            print(f"   ✓ current GW = {fpl_gw}")
+
+            # Step 4 — auto-retrain if a new GW completed
+            state = _load_pipeline_state()
+            last_trained = state.get('last_retrained_gw', 0)
+
+            if not _training_in_progress:
+                # Find the highest completed GW we haven't yet trained on
+                new_complete_gw = None
+                for gw in range((last_trained + 1), (fpl_gw or 38) + 1):
+                    if _gw_complete(db, '2026-27', gw):
+                        new_complete_gw = gw
+
+                if new_complete_gw:
+                    print(f"🚀 [AUTO-TRAIN] GW{new_complete_gw} complete — starting retrain")
+                    _training_in_progress = True
+                    _update_training_csv(db, '2026-27')
+                    db.close()
+
+                    # Run training as async subprocess (non-blocking)
+                    train_script = Path(__file__).parent / 'scripts' / 'train_whole_model.py'
+                    proc = await asyncio.create_subprocess_exec(
+                        'python3', str(train_script),
+                        stdout=asyncio.subprocess.PIPE,
+                        stderr=asyncio.subprocess.PIPE,
+                        cwd=str(Path(__file__).parent.parent)
+                    )
+                    stdout, stderr = await proc.communicate()
+                    if proc.returncode == 0:
+                        print(f"   ✓ Model retrained for GW{new_complete_gw}")
+                        _reload_models()
+                        state['last_retrained_gw'] = new_complete_gw
+                        state['last_sync_time']    = datetime.utcnow().isoformat()
+                        _save_pipeline_state(state)
+                    else:
+                        err = (stderr or b'').decode()[-300:]
+                        print(f"   ⚠ Training failed: {err}")
+                    _training_in_progress = False
+                else:
+                    db.close()
+            else:
+                print("   ℹ Training already in progress — skipping")
+                db.close()
 
         except Exception as e:
-            print(f"   ⚠ [AUTO-SYNC] error: {e}")
+            _training_in_progress = False
+            print(f"   ⚠ [AUTO-PIPELINE] error: {e}")
 
 # Initialize database on startup
 @app.on_event("startup")
@@ -2592,7 +2750,7 @@ async def get_game_of_the_gw(user: str = Depends(get_current_user)):
         row = db.execute(sa_text("""
             SELECT
                 m.id            AS gotgw_id,
-                m.match_id,
+                m.actual_id,
                 m.gameweek,
                 m.match_date,
                 m.home_team,
@@ -2610,8 +2768,8 @@ async def get_game_of_the_gw(user: str = Depends(get_current_user)):
                 a.actual_away_goals,
                 a.status
             FROM game_of_the_gw m
-            LEFT JOIN prediction p ON p.match_id = m.match_id
-            LEFT JOIN actual     a ON a.match_id = m.match_id
+            LEFT JOIN actual     a ON a.id      = m.actual_id
+            LEFT JOIN prediction p ON p.match_id = a.match_id
             WHERE m.is_active = true
             ORDER BY m.id DESC
             LIMIT 1
