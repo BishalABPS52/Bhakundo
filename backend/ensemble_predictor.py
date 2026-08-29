@@ -106,9 +106,9 @@ def poisson_scoreline(lam_h: float, lam_a: float,
     lam_h = max(float(lam_h), 0.05)
     lam_a = max(float(lam_a), 0.05)
 
-    q_aw = float(outcome_proba[0])
-    q_dr = float(outcome_proba[1])
-    q_hw = float(outcome_proba[2])
+    q_hw = float(outcome_proba[0])   # model index 0 = Home Win (trained as H→0)
+    q_dr = float(outcome_proba[1])   # model index 1 = Draw
+    q_aw = float(outcome_proba[2])   # model index 2 = Away Win (trained as A→2)
 
     # Normalise
     total = q_hw + q_dr + q_aw
@@ -183,7 +183,7 @@ class AlignmentEnsemble:
     Ensemble predictor — outcome from base+lineup, scoreline from Poisson grid.
     """
     def __init__(self):
-        self.outcome_labels = {0: 'away_win', 1: 'draw', 2: 'home_win'}
+        self.outcome_labels = {0: 'home_win', 1: 'draw', 2: 'away_win'}  # matches training H→0 D→1 A→2
 
     # ── Helpers ───────────────────────────────────────────────────────────
     def _argmax_label(self, proba: np.ndarray) -> str:
@@ -266,9 +266,9 @@ class AlignmentEnsemble:
         return {
             'prediction':   self._argmax_label(final_proba),
             'probabilities': {
-                'away_win':  float(final_proba[0]),
+                'home_win':  float(final_proba[0]),
                 'draw':      float(final_proba[1]),
-                'home_win':  float(final_proba[2]),
+                'away_win':  float(final_proba[2]),
             },
             'expected_score': {
                 'home': best_h,
