@@ -202,7 +202,6 @@ class AlignmentEnsemble:
         score_model_proba: Optional[np.ndarray] = None,
         lambda_home: Optional[float] = None,
         lambda_away: Optional[float] = None,
-        rho: float = -0.1,
     ) -> Dict:
         # ── Step 1: Outcome from base + lineup only ───────────────────────
         base_proba = np.asarray(base_proba, dtype=float)
@@ -246,7 +245,7 @@ class AlignmentEnsemble:
             lam_a = max(float(raw_a), 0.3)
 
         # ── Step 3: Poisson scoreline calibrated to outcome proba ─────────────
-        best_h, best_a = poisson_scoreline(lam_h, lam_a, final_proba, rho=rho)
+        best_h, best_a = poisson_scoreline(lam_h, lam_a, final_proba)
 
         # ── Step 4: Confidence ────────────────────────────────────────────────
         confidence = float(min(0.95, conf_factor * float(np.max(final_proba))))
