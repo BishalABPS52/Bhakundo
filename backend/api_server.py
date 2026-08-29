@@ -1158,6 +1158,77 @@ async def get_historical_standings(
         raise HTTPException(status_code=500, detail=str(e))
 
 
+@app.get("/standings/compute")
+async def compute_season_standings(
+    season: str,
+    user: str = Depends(get_current_user),
+):
+    """
+    Compute final standings for any historical season directly from the
+    match CSV (no DB, no external API call).  Covers 2010-11 → 2025-26.
+    Returns same shape as /standings/history so the frontend treats them
+    identically.
+    """
+    try:
+        if season == "2026-27":
+            raise HTTPException(status_code=400, detail="Use /standings for the current 2026-27 season.")
+
+        season_df = matches_df[matches_df["season"] == season].copy()
+        if season_df.empty:
+            raise HTTPException(status_code=404, detail=f"No match data found for season '{season}'.")
+
+        teams: set = set(season_df["home_team"]) | set(season_df["away_team"])
+        table: dict = {
+            t: dict(team=t, played=0, won=0, drawn=0, lost=0,
+                    goals_for=0, goals_against=0, goal_difference=0, points=0)
+            for t in teams
+        }
+
+        for _, row in season_df.iterrows():
+            h, a  = row["home_team"], row["away_team"]
+            try:
+                hg = int(row["home_goals"]); ag = int(row["away_goals"])
+            except (ValueError, TypeError):
+                continue
+
+            table[h]["played"] += 1; table[a]["played"] += 1
+            table[h]["goals_for"]     += hg; table[h]["goals_against"] += ag
+            table[a]["goals_for"]     += ag; table[a]["goals_against"] += hg
+
+            if hg > ag:
+                table[h]["won"]    += 1; table[h]["points"] += 3
+                table[a]["lost"]   += 1
+            elif hg < ag:
+                table[a]["won"]    += 1; table[a]["points"] += 3
+                table[h]["lost"]   += 1
+            else:
+                table[h]["drawn"]  += 1; table[h]["points"] += 1
+                table[a]["drawn"]  += 1; table[a]["points"] += 1
+
+        for t in table.values():
+            t["goal_difference"] = t["goals_for"] - t["goals_against"]
+
+        sorted_table = sorted(
+            table.values(),
+            key=lambda x: (x["points"], x["goal_difference"], x["goals_for"]),
+            reverse=True,
+        )
+        for pos, t in enumerate(sorted_table, 1):
+            t["position"] = pos
+            t["form"] = []
+
+        return {
+            "season":       season,
+            "standings":    sorted_table,
+            "last_updated": None,
+            "source":       "csv",
+        }
+    except HTTPException:
+        raise
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=str(e))
+
+
 @app.post("/admin/populate-standings-history")
 async def populate_standings_history(
     background_tasks: BackgroundTasks,

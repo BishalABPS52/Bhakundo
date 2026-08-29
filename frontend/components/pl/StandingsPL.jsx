@@ -15,6 +15,13 @@ const getApiHeaders = () => ({
 
 const CURRENT_SEASON = '2026-27';
 
+// All available PL seasons — newest first
+const ALL_SEASONS = [
+  '2026-27','2025-26','2024-25','2023-24','2022-23','2021-22',
+  '2020-21','2019-20','2018-19','2017-18','2016-17','2015-16',
+  '2014-15','2013-14','2012-13','2011-12','2010-11',
+];
+
 const getTeamLogo = (teamName) => {
   const filename = teamName.replace(/\s+/g, '_').replace('&', 'and') + '.png';
   return `/team-logos/${filename}`;
@@ -32,8 +39,6 @@ export default function Standings({ darkMode }) {
   const [lastUpdated, setLastUpdated]       = useState('');
   const [isMounted, setIsMounted]           = useState(false);
   const [selectedSeason, setSelectedSeason] = useState(CURRENT_SEASON);
-  const [availableSeasons, setAvailableSeasons] = useState([]);
-  const [seasonsLoading, setSeasonsLoading] = useState(false);
   const [selectorOpen, setSelectorOpen]     = useState(false);
 
   const cardBg      = darkMode ? 'bg-slate-800/90 backdrop-blur-lg border-slate-700' : 'bg-white/90 backdrop-blur-lg border-blue-100';
@@ -42,42 +47,21 @@ export default function Standings({ darkMode }) {
   const dropdownBg  = darkMode ? 'bg-slate-700 border-slate-600' : 'bg-white border-blue-100';
 
   // ------------------------------------------------------------------
-  // Fetch available historical seasons once on mount
-  // ------------------------------------------------------------------
-  const loadAvailableSeasons = useCallback(async () => {
-    setSeasonsLoading(true);
-    try {
-      const res = await fetch(`${API_BASE_URL}/standings/seasons`, { headers: getApiHeaders() });
-      if (res.ok) {
-        const data = await res.json();
-        setAvailableSeasons(data.seasons || []);
-      }
-    } catch (err) {
-      console.error('Failed to load available seasons:', err);
-    } finally {
-      setSeasonsLoading(false);
-    }
-  }, []);
-
-  // ------------------------------------------------------------------
   // Fetch standings for selected season
   // ------------------------------------------------------------------
   const fetchStandings = useCallback(async (season = selectedSeason) => {
     setLoading(true);
     try {
+      let res;
       if (season === CURRENT_SEASON) {
-        // Live / current season
-        const res  = await fetch(`${API_BASE_URL}/standings`, { headers: getApiHeaders() });
-        const data = await res.json();
-        setStandings(data.standings || []);
-        setLastUpdated(data.last_updated ? new Date(data.last_updated).toLocaleString() : '');
+        res = await fetch(`${API_BASE_URL}/standings`, { headers: getApiHeaders() });
       } else {
-        // Historical season
-        const res  = await fetch(`${API_BASE_URL}/standings/history?season=${encodeURIComponent(season)}`, { headers: getApiHeaders() });
-        const data = await res.json();
-        setStandings(data.standings || []);
-        setLastUpdated(data.last_updated ? new Date(data.last_updated).toLocaleString() : '');
+        // Compute from CSV — fast, no external API needed
+        res = await fetch(`${API_BASE_URL}/standings/compute?season=${encodeURIComponent(season)}`, { headers: getApiHeaders() });
       }
+      const data = await res.json();
+      setStandings(data.standings || []);
+      setLastUpdated(data.last_updated ? new Date(data.last_updated).toLocaleString() : '');
     } catch (err) {
       console.error('Failed to load standings:', err);
     } finally {
@@ -85,10 +69,9 @@ export default function Standings({ darkMode }) {
     }
   }, [selectedSeason]);
 
-  // On mount: load season list + current standings, start auto-refresh
+  // On mount: load current standings, start auto-refresh
   useEffect(() => {
     setIsMounted(true);
-    loadAvailableSeasons();
     fetchStandings(CURRENT_SEASON);
 
     const interval = setInterval(() => {
@@ -102,18 +85,13 @@ export default function Standings({ darkMode }) {
     if (isMounted) fetchStandings(selectedSeason);
   }, [selectedSeason]);                         // eslint-disable-line react-hooks/exhaustive-deps
 
-  const handleSeasonSelect = (season) => {
-    setSelectedSeason(season);
-    setSelectorOpen(false);
-  };
-
   const isCurrentSeason = selectedSeason === CURRENT_SEASON;
 
-  // Build full season dropdown list: current season first, then DB history newest→oldest
-  const allSeasonOptions = [
-    { season: CURRENT_SEASON, label: `${CURRENT_SEASON} (Current)`, isCurrent: true },
-    ...availableSeasons.map((s) => ({ season: s.season, label: s.season, isCurrent: false })),
-  ];
+  const seasonLabel = (s) => {
+    if (s === CURRENT_SEASON) return `${s} (Current)`;
+    if (s === '2025-26')      return '2025-26 (Final)';
+    return s;
+  };
 
   return (
     <div className="px-4 sm:px-6 md:px-8 lg:px-12 py-6 md:py-12 overflow-x-hidden">
@@ -145,31 +123,22 @@ export default function Standings({ darkMode }) {
 
                 {selectorOpen && (
                   <div className={`absolute right-0 mt-1 w-44 rounded-lg border shadow-xl z-50 overflow-hidden ${dropdownBg}`}>
-                    {seasonsLoading ? (
-                      <div className={`px-4 py-3 text-sm ${textSecondary}`}>Loading seasons…</div>
-                    ) : (
-                      <div className="max-h-64 overflow-y-auto">
-                        {allSeasonOptions.map((opt) => (
-                          <button
-                            key={opt.season}
-                            onClick={() => handleSeasonSelect(opt.season)}
-                            className={`w-full text-left px-4 py-2 text-sm transition-colors
-                              ${selectedSeason === opt.season
-                                ? 'bg-blue-500 text-white'
-                                : darkMode
-                                  ? 'text-slate-200 hover:bg-slate-600'
-                                  : 'text-slate-700 hover:bg-blue-50'}`}
-                          >
-                            {opt.label}
-                          </button>
-                        ))}
-                        {allSeasonOptions.length === 1 && (
-                          <div className={`px-4 py-2 text-xs ${textSecondary} italic`}>
-                            Historical data not yet loaded
-                          </div>
-                        )}
-                      </div>
-                    )}
+                    <div className="max-h-72 overflow-y-auto">
+                      {ALL_SEASONS.map((s) => (
+                        <button
+                          key={s}
+                          onClick={() => { setSelectedSeason(s); setSelectorOpen(false); }}
+                          className={`w-full text-left px-4 py-2 text-sm transition-colors
+                            ${selectedSeason === s
+                              ? 'bg-blue-500 text-white'
+                              : darkMode
+                                ? 'text-slate-200 hover:bg-slate-600'
+                                : 'text-slate-700 hover:bg-blue-50'}`}
+                        >
+                          {seasonLabel(s)}
+                        </button>
+                      ))}
+                    </div>
                   </div>
                 )}
               </div>

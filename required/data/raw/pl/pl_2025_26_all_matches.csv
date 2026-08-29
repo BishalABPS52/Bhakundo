@@ -1,0 +1,381 @@
+match_date,season,gameweek,home_team,away_team,home_goals,away_goals,status,result
+2025-08-15,2025-26,,Liverpool FC,AFC Bournemouth,4,2,FINISHED,H
+2025-08-16,2025-26,,Aston Villa FC,Newcastle United FC,0,0,FINISHED,D
+2025-08-16,2025-26,,Brighton & Hove Albion FC,Fulham FC,1,1,FINISHED,D
+2025-08-16,2025-26,,Sunderland AFC,West Ham United FC,3,0,FINISHED,H
+2025-08-16,2025-26,,Tottenham Hotspur FC,Burnley FC,3,0,FINISHED,H
+2025-08-16,2025-26,,Wolverhampton Wanderers FC,Manchester City FC,0,4,FINISHED,A
+2025-08-17,2025-26,,Chelsea FC,Crystal Palace FC,0,0,FINISHED,D
+2025-08-17,2025-26,,Nottingham Forest FC,Brentford FC,3,1,FINISHED,H
+2025-08-17,2025-26,,Manchester United FC,Arsenal FC,0,1,FINISHED,A
+2025-08-18,2025-26,,Leeds United FC,Everton FC,1,0,FINISHED,H
+2025-08-22,2025-26,,West Ham United FC,Chelsea FC,1,5,FINISHED,A
+2025-08-23,2025-26,,Manchester City FC,Tottenham Hotspur FC,0,2,FINISHED,A
+2025-08-23,2025-26,,AFC Bournemouth,Wolverhampton Wanderers FC,1,0,FINISHED,H
+2025-08-23,2025-26,,Brentford FC,Aston Villa FC,1,0,FINISHED,H
+2025-08-23,2025-26,,Burnley FC,Sunderland AFC,2,0,FINISHED,H
+2025-08-23,2025-26,,Arsenal FC,Leeds United FC,5,0,FINISHED,H
+2025-08-24,2025-26,,Crystal Palace FC,Nottingham Forest FC,1,1,FINISHED,D
+2025-08-24,2025-26,,Everton FC,Brighton & Hove Albion FC,2,0,FINISHED,H
+2025-08-24,2025-26,,Fulham FC,Manchester United FC,1,1,FINISHED,D
+2025-08-25,2025-26,,Newcastle United FC,Liverpool FC,2,3,FINISHED,A
+2025-08-30,2025-26,,Chelsea FC,Fulham FC,2,0,FINISHED,H
+2025-08-30,2025-26,,Manchester United FC,Burnley FC,3,2,FINISHED,H
+2025-08-30,2025-26,,Sunderland AFC,Brentford FC,2,1,FINISHED,H
+2025-08-30,2025-26,,Tottenham Hotspur FC,AFC Bournemouth,0,1,FINISHED,A
+2025-08-30,2025-26,,Wolverhampton Wanderers FC,Everton FC,2,3,FINISHED,A
+2025-08-30,2025-26,,Leeds United FC,Newcastle United FC,0,0,FINISHED,D
+2025-08-31,2025-26,,Brighton & Hove Albion FC,Manchester City FC,2,1,FINISHED,H
+2025-08-31,2025-26,,Nottingham Forest FC,West Ham United FC,0,3,FINISHED,A
+2025-08-31,2025-26,,Liverpool FC,Arsenal FC,1,0,FINISHED,H
+2025-08-31,2025-26,,Aston Villa FC,Crystal Palace FC,0,3,FINISHED,A
+2025-09-13,2025-26,,Arsenal FC,Nottingham Forest FC,3,0,FINISHED,H
+2025-09-13,2025-26,,AFC Bournemouth,Brighton & Hove Albion FC,2,1,FINISHED,H
+2025-09-13,2025-26,,Crystal Palace FC,Sunderland AFC,0,0,FINISHED,D
+2025-09-13,2025-26,,Everton FC,Aston Villa FC,0,0,FINISHED,D
+2025-09-13,2025-26,,Fulham FC,Leeds United FC,1,0,FINISHED,H
+2025-09-13,2025-26,,Newcastle United FC,Wolverhampton Wanderers FC,1,0,FINISHED,H
+2025-09-13,2025-26,,West Ham United FC,Tottenham Hotspur FC,0,3,FINISHED,A
+2025-09-13,2025-26,,Brentford FC,Chelsea FC,2,2,FINISHED,D
+2025-09-14,2025-26,,Burnley FC,Liverpool FC,0,1,FINISHED,A
+2025-09-14,2025-26,,Manchester City FC,Manchester United FC,3,0,FINISHED,H
+2025-09-20,2025-26,,Liverpool FC,Everton FC,2,1,FINISHED,H
+2025-09-20,2025-26,,Brighton & Hove Albion FC,Tottenham Hotspur FC,2,2,FINISHED,D
+2025-09-20,2025-26,,Burnley FC,Nottingham Forest FC,1,1,FINISHED,D
+2025-09-20,2025-26,,West Ham United FC,Crystal Palace FC,1,2,FINISHED,A
+2025-09-20,2025-26,,Wolverhampton Wanderers FC,Leeds United FC,1,3,FINISHED,A
+2025-09-20,2025-26,,Manchester United FC,Chelsea FC,2,1,FINISHED,H
+2025-09-20,2025-26,,Fulham FC,Brentford FC,3,1,FINISHED,H
+2025-09-21,2025-26,,AFC Bournemouth,Newcastle United FC,0,0,FINISHED,D
+2025-09-21,2025-26,,Sunderland AFC,Aston Villa FC,1,1,FINISHED,D
+2025-09-21,2025-26,,Arsenal FC,Manchester City FC,1,1,FINISHED,D
+2025-09-27,2025-26,,Brentford FC,Manchester United FC,3,1,FINISHED,H
+2025-09-27,2025-26,,Chelsea FC,Brighton & Hove Albion FC,1,3,FINISHED,A
+2025-09-27,2025-26,,Crystal Palace FC,Liverpool FC,2,1,FINISHED,H
+2025-09-27,2025-26,,Leeds United FC,AFC Bournemouth,2,2,FINISHED,D
+2025-09-27,2025-26,,Manchester City FC,Burnley FC,5,1,FINISHED,H
+2025-09-27,2025-26,,Nottingham Forest FC,Sunderland AFC,0,1,FINISHED,A
+2025-09-27,2025-26,,Tottenham Hotspur FC,Wolverhampton Wanderers FC,1,1,FINISHED,D
+2025-09-28,2025-26,,Aston Villa FC,Fulham FC,3,1,FINISHED,H
+2025-09-28,2025-26,,Newcastle United FC,Arsenal FC,1,2,FINISHED,A
+2025-09-29,2025-26,,Everton FC,West Ham United FC,1,1,FINISHED,D
+2025-10-03,2025-26,,AFC Bournemouth,Fulham FC,3,1,FINISHED,H
+2025-10-04,2025-26,,Leeds United FC,Tottenham Hotspur FC,1,2,FINISHED,A
+2025-10-04,2025-26,,Arsenal FC,West Ham United FC,2,0,FINISHED,H
+2025-10-04,2025-26,,Manchester United FC,Sunderland AFC,2,0,FINISHED,H
+2025-10-04,2025-26,,Chelsea FC,Liverpool FC,2,1,FINISHED,H
+2025-10-05,2025-26,,Aston Villa FC,Burnley FC,2,1,FINISHED,H
+2025-10-05,2025-26,,Everton FC,Crystal Palace FC,2,1,FINISHED,H
+2025-10-05,2025-26,,Newcastle United FC,Nottingham Forest FC,2,0,FINISHED,H
+2025-10-05,2025-26,,Wolverhampton Wanderers FC,Brighton & Hove Albion FC,1,1,FINISHED,D
+2025-10-05,2025-26,,Brentford FC,Manchester City FC,0,1,FINISHED,A
+2025-10-18,2025-26,,Nottingham Forest FC,Chelsea FC,0,3,FINISHED,A
+2025-10-18,2025-26,,Brighton & Hove Albion FC,Newcastle United FC,2,1,FINISHED,H
+2025-10-18,2025-26,,Burnley FC,Leeds United FC,2,0,FINISHED,H
+2025-10-18,2025-26,,Crystal Palace FC,AFC Bournemouth,3,3,FINISHED,D
+2025-10-18,2025-26,,Manchester City FC,Everton FC,2,0,FINISHED,H
+2025-10-18,2025-26,,Sunderland AFC,Wolverhampton Wanderers FC,2,0,FINISHED,H
+2025-10-18,2025-26,,Fulham FC,Arsenal FC,0,1,FINISHED,A
+2025-10-19,2025-26,,Tottenham Hotspur FC,Aston Villa FC,1,2,FINISHED,A
+2025-10-19,2025-26,,Liverpool FC,Manchester United FC,1,2,FINISHED,A
+2025-10-20,2025-26,,West Ham United FC,Brentford FC,0,2,FINISHED,A
+2025-10-24,2025-26,,Leeds United FC,West Ham United FC,2,1,FINISHED,H
+2025-10-25,2025-26,,Chelsea FC,Sunderland AFC,1,2,FINISHED,A
+2025-10-25,2025-26,,Newcastle United FC,Fulham FC,2,1,FINISHED,H
+2025-10-25,2025-26,,Manchester United FC,Brighton & Hove Albion FC,4,2,FINISHED,H
+2025-10-25,2025-26,,Brentford FC,Liverpool FC,3,2,FINISHED,H
+2025-10-26,2025-26,,Arsenal FC,Crystal Palace FC,1,0,FINISHED,H
+2025-10-26,2025-26,,Aston Villa FC,Manchester City FC,1,0,FINISHED,H
+2025-10-26,2025-26,,AFC Bournemouth,Nottingham Forest FC,2,0,FINISHED,H
+2025-10-26,2025-26,,Wolverhampton Wanderers FC,Burnley FC,2,3,FINISHED,A
+2025-10-26,2025-26,,Everton FC,Tottenham Hotspur FC,0,3,FINISHED,A
+2025-11-01,2025-26,,Brighton & Hove Albion FC,Leeds United FC,3,0,FINISHED,H
+2025-11-01,2025-26,,Burnley FC,Arsenal FC,0,2,FINISHED,A
+2025-11-01,2025-26,,Crystal Palace FC,Brentford FC,2,0,FINISHED,H
+2025-11-01,2025-26,,Fulham FC,Wolverhampton Wanderers FC,3,0,FINISHED,H
+2025-11-01,2025-26,,Nottingham Forest FC,Manchester United FC,2,2,FINISHED,D
+2025-11-01,2025-26,,Tottenham Hotspur FC,Chelsea FC,0,1,FINISHED,A
+2025-11-01,2025-26,,Liverpool FC,Aston Villa FC,2,0,FINISHED,H
+2025-11-02,2025-26,,West Ham United FC,Newcastle United FC,3,1,FINISHED,H
+2025-11-02,2025-26,,Manchester City FC,AFC Bournemouth,3,1,FINISHED,H
+2025-11-03,2025-26,,Sunderland AFC,Everton FC,1,1,FINISHED,D
+2025-11-08,2025-26,,Tottenham Hotspur FC,Manchester United FC,2,2,FINISHED,D
+2025-11-08,2025-26,,Everton FC,Fulham FC,2,0,FINISHED,H
+2025-11-08,2025-26,,West Ham United FC,Burnley FC,3,2,FINISHED,H
+2025-11-08,2025-26,,Sunderland AFC,Arsenal FC,2,2,FINISHED,D
+2025-11-08,2025-26,,Chelsea FC,Wolverhampton Wanderers FC,3,0,FINISHED,H
+2025-11-09,2025-26,,Aston Villa FC,AFC Bournemouth,4,0,FINISHED,H
+2025-11-09,2025-26,,Brentford FC,Newcastle United FC,3,1,FINISHED,H
+2025-11-09,2025-26,,Crystal Palace FC,Brighton & Hove Albion FC,0,0,FINISHED,D
+2025-11-09,2025-26,,Nottingham Forest FC,Leeds United FC,3,1,FINISHED,H
+2025-11-09,2025-26,,Manchester City FC,Liverpool FC,3,0,FINISHED,H
+2025-11-22,2025-26,,Burnley FC,Chelsea FC,0,2,FINISHED,A
+2025-11-22,2025-26,,AFC Bournemouth,West Ham United FC,2,2,FINISHED,D
+2025-11-22,2025-26,,Brighton & Hove Albion FC,Brentford FC,2,1,FINISHED,H
+2025-11-22,2025-26,,Fulham FC,Sunderland AFC,1,0,FINISHED,H
+2025-11-22,2025-26,,Liverpool FC,Nottingham Forest FC,0,3,FINISHED,A
+2025-11-22,2025-26,,Wolverhampton Wanderers FC,Crystal Palace FC,0,2,FINISHED,A
+2025-11-22,2025-26,,Newcastle United FC,Manchester City FC,2,1,FINISHED,H
+2025-11-23,2025-26,,Leeds United FC,Aston Villa FC,1,2,FINISHED,A
+2025-11-23,2025-26,,Arsenal FC,Tottenham Hotspur FC,4,1,FINISHED,H
+2025-11-24,2025-26,,Manchester United FC,Everton FC,0,1,FINISHED,A
+2025-11-29,2025-26,,Brentford FC,Burnley FC,3,1,FINISHED,H
+2025-11-29,2025-26,,Manchester City FC,Leeds United FC,3,2,FINISHED,H
+2025-11-29,2025-26,,Sunderland AFC,AFC Bournemouth,3,2,FINISHED,H
+2025-11-29,2025-26,,Everton FC,Newcastle United FC,1,4,FINISHED,A
+2025-11-29,2025-26,,Tottenham Hotspur FC,Fulham FC,1,2,FINISHED,A
+2025-11-30,2025-26,,Crystal Palace FC,Manchester United FC,1,2,FINISHED,A
+2025-11-30,2025-26,,Aston Villa FC,Wolverhampton Wanderers FC,1,0,FINISHED,H
+2025-11-30,2025-26,,Nottingham Forest FC,Brighton & Hove Albion FC,0,2,FINISHED,A
+2025-11-30,2025-26,,West Ham United FC,Liverpool FC,0,2,FINISHED,A
+2025-11-30,2025-26,,Chelsea FC,Arsenal FC,1,1,FINISHED,D
+2025-12-02,2025-26,,AFC Bournemouth,Everton FC,0,1,FINISHED,A
+2025-12-02,2025-26,,Fulham FC,Manchester City FC,4,5,FINISHED,A
+2025-12-02,2025-26,,Newcastle United FC,Tottenham Hotspur FC,2,2,FINISHED,D
+2025-12-03,2025-26,,Arsenal FC,Brentford FC,2,0,FINISHED,H
+2025-12-03,2025-26,,Brighton & Hove Albion FC,Aston Villa FC,3,4,FINISHED,A
+2025-12-03,2025-26,,Burnley FC,Crystal Palace FC,0,1,FINISHED,A
+2025-12-03,2025-26,,Wolverhampton Wanderers FC,Nottingham Forest FC,0,1,FINISHED,A
+2025-12-03,2025-26,,Leeds United FC,Chelsea FC,3,1,FINISHED,H
+2025-12-03,2025-26,,Liverpool FC,Sunderland AFC,1,1,FINISHED,D
+2025-12-04,2025-26,,Manchester United FC,West Ham United FC,1,1,FINISHED,D
+2025-12-06,2025-26,,Aston Villa FC,Arsenal FC,2,1,FINISHED,H
+2025-12-06,2025-26,,AFC Bournemouth,Chelsea FC,0,0,FINISHED,D
+2025-12-06,2025-26,,Everton FC,Nottingham Forest FC,3,0,FINISHED,H
+2025-12-06,2025-26,,Manchester City FC,Sunderland AFC,3,0,FINISHED,H
+2025-12-06,2025-26,,Newcastle United FC,Burnley FC,2,1,FINISHED,H
+2025-12-06,2025-26,,Tottenham Hotspur FC,Brentford FC,2,0,FINISHED,H
+2025-12-06,2025-26,,Leeds United FC,Liverpool FC,3,3,FINISHED,D
+2025-12-07,2025-26,,Brighton & Hove Albion FC,West Ham United FC,1,1,FINISHED,D
+2025-12-07,2025-26,,Fulham FC,Crystal Palace FC,1,2,FINISHED,A
+2025-12-08,2025-26,,Wolverhampton Wanderers FC,Manchester United FC,1,4,FINISHED,A
+2025-12-13,2025-26,,Chelsea FC,Everton FC,2,0,FINISHED,H
+2025-12-13,2025-26,,Liverpool FC,Brighton & Hove Albion FC,2,0,FINISHED,H
+2025-12-13,2025-26,,Burnley FC,Fulham FC,2,3,FINISHED,A
+2025-12-13,2025-26,,Arsenal FC,Wolverhampton Wanderers FC,2,1,FINISHED,H
+2025-12-14,2025-26,,Crystal Palace FC,Manchester City FC,0,3,FINISHED,A
+2025-12-14,2025-26,,Nottingham Forest FC,Tottenham Hotspur FC,3,0,FINISHED,H
+2025-12-14,2025-26,,Sunderland AFC,Newcastle United FC,1,0,FINISHED,H
+2025-12-14,2025-26,,West Ham United FC,Aston Villa FC,2,3,FINISHED,A
+2025-12-14,2025-26,,Brentford FC,Leeds United FC,1,1,FINISHED,D
+2025-12-15,2025-26,,Manchester United FC,AFC Bournemouth,4,4,FINISHED,D
+2025-12-20,2025-26,,Newcastle United FC,Chelsea FC,2,2,FINISHED,D
+2025-12-20,2025-26,,AFC Bournemouth,Burnley FC,1,1,FINISHED,D
+2025-12-20,2025-26,,Brighton & Hove Albion FC,Sunderland AFC,0,0,FINISHED,D
+2025-12-20,2025-26,,Manchester City FC,West Ham United FC,3,0,FINISHED,H
+2025-12-20,2025-26,,Wolverhampton Wanderers FC,Brentford FC,0,2,FINISHED,A
+2025-12-20,2025-26,,Tottenham Hotspur FC,Liverpool FC,1,2,FINISHED,A
+2025-12-20,2025-26,,Everton FC,Arsenal FC,0,1,FINISHED,A
+2025-12-20,2025-26,,Leeds United FC,Crystal Palace FC,4,1,FINISHED,H
+2025-12-21,2025-26,,Aston Villa FC,Manchester United FC,2,1,FINISHED,H
+2025-12-22,2025-26,,Fulham FC,Nottingham Forest FC,1,0,FINISHED,H
+2025-12-26,2025-26,,Manchester United FC,Newcastle United FC,1,0,FINISHED,H
+2025-12-27,2025-26,,Nottingham Forest FC,Manchester City FC,1,2,FINISHED,A
+2025-12-27,2025-26,,Arsenal FC,Brighton & Hove Albion FC,2,1,FINISHED,H
+2025-12-27,2025-26,,Brentford FC,AFC Bournemouth,4,1,FINISHED,H
+2025-12-27,2025-26,,Burnley FC,Everton FC,0,0,FINISHED,D
+2025-12-27,2025-26,,Liverpool FC,Wolverhampton Wanderers FC,2,1,FINISHED,H
+2025-12-27,2025-26,,West Ham United FC,Fulham FC,0,1,FINISHED,A
+2025-12-27,2025-26,,Chelsea FC,Aston Villa FC,1,2,FINISHED,A
+2025-12-28,2025-26,,Sunderland AFC,Leeds United FC,1,1,FINISHED,D
+2025-12-28,2025-26,,Crystal Palace FC,Tottenham Hotspur FC,0,1,FINISHED,A
+2025-12-30,2025-26,,Burnley FC,Newcastle United FC,1,3,FINISHED,A
+2025-12-30,2025-26,,Chelsea FC,AFC Bournemouth,2,2,FINISHED,D
+2025-12-30,2025-26,,Nottingham Forest FC,Everton FC,0,2,FINISHED,A
+2025-12-30,2025-26,,West Ham United FC,Brighton & Hove Albion FC,2,2,FINISHED,D
+2025-12-30,2025-26,,Arsenal FC,Aston Villa FC,4,1,FINISHED,H
+2025-12-30,2025-26,,Manchester United FC,Wolverhampton Wanderers FC,1,1,FINISHED,D
+2026-01-01,2025-26,,Crystal Palace FC,Fulham FC,1,1,FINISHED,D
+2026-01-01,2025-26,,Liverpool FC,Leeds United FC,0,0,FINISHED,D
+2026-01-01,2025-26,,Brentford FC,Tottenham Hotspur FC,0,0,FINISHED,D
+2026-01-01,2025-26,,Sunderland AFC,Manchester City FC,0,0,FINISHED,D
+2026-01-03,2025-26,,Aston Villa FC,Nottingham Forest FC,3,1,FINISHED,H
+2026-01-03,2025-26,,Brighton & Hove Albion FC,Burnley FC,2,0,FINISHED,H
+2026-01-03,2025-26,,Wolverhampton Wanderers FC,West Ham United FC,3,0,FINISHED,H
+2026-01-03,2025-26,,AFC Bournemouth,Arsenal FC,2,3,FINISHED,A
+2026-01-04,2025-26,,Leeds United FC,Manchester United FC,1,1,FINISHED,D
+2026-01-04,2025-26,,Everton FC,Brentford FC,2,4,FINISHED,A
+2026-01-04,2025-26,,Newcastle United FC,Crystal Palace FC,2,0,FINISHED,H
+2026-01-04,2025-26,,Tottenham Hotspur FC,Sunderland AFC,1,1,FINISHED,D
+2026-01-04,2025-26,,Fulham FC,Liverpool FC,2,2,FINISHED,D
+2026-01-04,2025-26,,Manchester City FC,Chelsea FC,1,1,FINISHED,D
+2026-01-06,2025-26,,West Ham United FC,Nottingham Forest FC,1,2,FINISHED,A
+2026-01-07,2025-26,,AFC Bournemouth,Tottenham Hotspur FC,3,2,FINISHED,H
+2026-01-07,2025-26,,Brentford FC,Sunderland AFC,3,0,FINISHED,H
+2026-01-07,2025-26,,Crystal Palace FC,Aston Villa FC,0,0,FINISHED,D
+2026-01-07,2025-26,,Everton FC,Wolverhampton Wanderers FC,1,1,FINISHED,D
+2026-01-07,2025-26,,Fulham FC,Chelsea FC,2,1,FINISHED,H
+2026-01-07,2025-26,,Manchester City FC,Brighton & Hove Albion FC,1,1,FINISHED,D
+2026-01-07,2025-26,,Burnley FC,Manchester United FC,2,2,FINISHED,D
+2026-01-07,2025-26,,Newcastle United FC,Leeds United FC,4,3,FINISHED,H
+2026-01-08,2025-26,,Arsenal FC,Liverpool FC,0,0,FINISHED,D
+2026-01-17,2025-26,,Manchester United FC,Manchester City FC,2,0,FINISHED,H
+2026-01-17,2025-26,,Chelsea FC,Brentford FC,2,0,FINISHED,H
+2026-01-17,2025-26,,Leeds United FC,Fulham FC,1,0,FINISHED,H
+2026-01-17,2025-26,,Liverpool FC,Burnley FC,1,1,FINISHED,D
+2026-01-17,2025-26,,Sunderland AFC,Crystal Palace FC,2,1,FINISHED,H
+2026-01-17,2025-26,,Tottenham Hotspur FC,West Ham United FC,1,2,FINISHED,A
+2026-01-17,2025-26,,Nottingham Forest FC,Arsenal FC,0,0,FINISHED,D
+2026-01-18,2025-26,,Wolverhampton Wanderers FC,Newcastle United FC,0,0,FINISHED,D
+2026-01-18,2025-26,,Aston Villa FC,Everton FC,0,1,FINISHED,A
+2026-01-19,2025-26,,Brighton & Hove Albion FC,AFC Bournemouth,1,1,FINISHED,D
+2026-01-24,2025-26,,West Ham United FC,Sunderland AFC,3,1,FINISHED,H
+2026-01-24,2025-26,,Burnley FC,Tottenham Hotspur FC,2,2,FINISHED,D
+2026-01-24,2025-26,,Fulham FC,Brighton & Hove Albion FC,2,1,FINISHED,H
+2026-01-24,2025-26,,Manchester City FC,Wolverhampton Wanderers FC,2,0,FINISHED,H
+2026-01-24,2025-26,,AFC Bournemouth,Liverpool FC,3,2,FINISHED,H
+2026-01-25,2025-26,,Brentford FC,Nottingham Forest FC,0,2,FINISHED,A
+2026-01-25,2025-26,,Crystal Palace FC,Chelsea FC,1,3,FINISHED,A
+2026-01-25,2025-26,,Newcastle United FC,Aston Villa FC,0,2,FINISHED,A
+2026-01-25,2025-26,,Arsenal FC,Manchester United FC,2,3,FINISHED,A
+2026-01-26,2025-26,,Everton FC,Leeds United FC,1,1,FINISHED,D
+2026-01-31,2025-26,,Brighton & Hove Albion FC,Everton FC,1,1,FINISHED,D
+2026-01-31,2025-26,,Leeds United FC,Arsenal FC,0,4,FINISHED,A
+2026-01-31,2025-26,,Wolverhampton Wanderers FC,AFC Bournemouth,0,2,FINISHED,A
+2026-01-31,2025-26,,Chelsea FC,West Ham United FC,3,2,FINISHED,H
+2026-01-31,2025-26,,Liverpool FC,Newcastle United FC,4,1,FINISHED,H
+2026-02-01,2025-26,,Aston Villa FC,Brentford FC,0,1,FINISHED,A
+2026-02-01,2025-26,,Manchester United FC,Fulham FC,3,2,FINISHED,H
+2026-02-01,2025-26,,Nottingham Forest FC,Crystal Palace FC,1,1,FINISHED,D
+2026-02-01,2025-26,,Tottenham Hotspur FC,Manchester City FC,2,2,FINISHED,D
+2026-02-02,2025-26,,Sunderland AFC,Burnley FC,3,0,FINISHED,H
+2026-02-06,2025-26,,Leeds United FC,Nottingham Forest FC,3,1,FINISHED,H
+2026-02-07,2025-26,,Manchester United FC,Tottenham Hotspur FC,2,0,FINISHED,H
+2026-02-07,2025-26,,Arsenal FC,Sunderland AFC,3,0,FINISHED,H
+2026-02-07,2025-26,,AFC Bournemouth,Aston Villa FC,1,1,FINISHED,D
+2026-02-07,2025-26,,Burnley FC,West Ham United FC,0,2,FINISHED,A
+2026-02-07,2025-26,,Fulham FC,Everton FC,1,2,FINISHED,A
+2026-02-07,2025-26,,Wolverhampton Wanderers FC,Chelsea FC,1,3,FINISHED,A
+2026-02-07,2025-26,,Newcastle United FC,Brentford FC,2,3,FINISHED,A
+2026-02-08,2025-26,,Brighton & Hove Albion FC,Crystal Palace FC,0,1,FINISHED,A
+2026-02-08,2025-26,,Liverpool FC,Manchester City FC,1,2,FINISHED,A
+2026-02-10,2025-26,,Chelsea FC,Leeds United FC,2,2,FINISHED,D
+2026-02-10,2025-26,,Everton FC,AFC Bournemouth,1,2,FINISHED,A
+2026-02-10,2025-26,,Tottenham Hotspur FC,Newcastle United FC,1,2,FINISHED,A
+2026-02-10,2025-26,,West Ham United FC,Manchester United FC,1,1,FINISHED,D
+2026-02-11,2025-26,,Aston Villa FC,Brighton & Hove Albion FC,1,0,FINISHED,H
+2026-02-11,2025-26,,Crystal Palace FC,Burnley FC,2,3,FINISHED,A
+2026-02-11,2025-26,,Manchester City FC,Fulham FC,3,0,FINISHED,H
+2026-02-11,2025-26,,Nottingham Forest FC,Wolverhampton Wanderers FC,0,0,FINISHED,D
+2026-02-11,2025-26,,Sunderland AFC,Liverpool FC,0,1,FINISHED,A
+2026-02-12,2025-26,,Brentford FC,Arsenal FC,1,1,FINISHED,D
+2026-02-18,2025-26,,Wolverhampton Wanderers FC,Arsenal FC,2,2,FINISHED,D
+2026-02-21,2025-26,,Aston Villa FC,Leeds United FC,1,1,FINISHED,D
+2026-02-21,2025-26,,Brentford FC,Brighton & Hove Albion FC,0,2,FINISHED,A
+2026-02-21,2025-26,,Chelsea FC,Burnley FC,1,1,FINISHED,D
+2026-02-21,2025-26,,West Ham United FC,AFC Bournemouth,0,0,FINISHED,D
+2026-02-21,2025-26,,Manchester City FC,Newcastle United FC,2,1,FINISHED,H
+2026-02-22,2025-26,,Crystal Palace FC,Wolverhampton Wanderers FC,1,0,FINISHED,H
+2026-02-22,2025-26,,Nottingham Forest FC,Liverpool FC,0,1,FINISHED,A
+2026-02-22,2025-26,,Sunderland AFC,Fulham FC,1,3,FINISHED,A
+2026-02-22,2025-26,,Tottenham Hotspur FC,Arsenal FC,1,4,FINISHED,A
+2026-02-23,2025-26,,Everton FC,Manchester United FC,0,1,FINISHED,A
+2026-02-27,2025-26,,Wolverhampton Wanderers FC,Aston Villa FC,2,0,FINISHED,H
+2026-02-28,2025-26,,AFC Bournemouth,Sunderland AFC,1,1,FINISHED,D
+2026-02-28,2025-26,,Burnley FC,Brentford FC,3,4,FINISHED,A
+2026-02-28,2025-26,,Liverpool FC,West Ham United FC,5,2,FINISHED,H
+2026-02-28,2025-26,,Newcastle United FC,Everton FC,2,3,FINISHED,A
+2026-02-28,2025-26,,Leeds United FC,Manchester City FC,0,1,FINISHED,A
+2026-03-01,2025-26,,Brighton & Hove Albion FC,Nottingham Forest FC,2,1,FINISHED,H
+2026-03-01,2025-26,,Fulham FC,Tottenham Hotspur FC,2,1,FINISHED,H
+2026-03-01,2025-26,,Manchester United FC,Crystal Palace FC,2,1,FINISHED,H
+2026-03-01,2025-26,,Arsenal FC,Chelsea FC,2,1,FINISHED,H
+2026-03-03,2025-26,,AFC Bournemouth,Brentford FC,0,0,FINISHED,D
+2026-03-03,2025-26,,Everton FC,Burnley FC,2,0,FINISHED,H
+2026-03-03,2025-26,,Leeds United FC,Sunderland AFC,0,1,FINISHED,A
+2026-03-03,2025-26,,Wolverhampton Wanderers FC,Liverpool FC,2,1,FINISHED,H
+2026-03-04,2025-26,,Aston Villa FC,Chelsea FC,1,4,FINISHED,A
+2026-03-04,2025-26,,Brighton & Hove Albion FC,Arsenal FC,0,1,FINISHED,A
+2026-03-04,2025-26,,Fulham FC,West Ham United FC,0,1,FINISHED,A
+2026-03-04,2025-26,,Manchester City FC,Nottingham Forest FC,2,2,FINISHED,D
+2026-03-04,2025-26,,Newcastle United FC,Manchester United FC,2,1,FINISHED,H
+2026-03-05,2025-26,,Tottenham Hotspur FC,Crystal Palace FC,1,3,FINISHED,A
+2026-03-14,2025-26,,Burnley FC,AFC Bournemouth,0,0,FINISHED,D
+2026-03-14,2025-26,,Sunderland AFC,Brighton & Hove Albion FC,0,1,FINISHED,A
+2026-03-14,2025-26,,Arsenal FC,Everton FC,2,0,FINISHED,H
+2026-03-14,2025-26,,Chelsea FC,Newcastle United FC,0,1,FINISHED,A
+2026-03-14,2025-26,,West Ham United FC,Manchester City FC,1,1,FINISHED,D
+2026-03-15,2025-26,,Crystal Palace FC,Leeds United FC,0,0,FINISHED,D
+2026-03-15,2025-26,,Manchester United FC,Aston Villa FC,3,1,FINISHED,H
+2026-03-15,2025-26,,Nottingham Forest FC,Fulham FC,0,0,FINISHED,D
+2026-03-15,2025-26,,Liverpool FC,Tottenham Hotspur FC,1,1,FINISHED,D
+2026-03-16,2025-26,,Brentford FC,Wolverhampton Wanderers FC,2,2,FINISHED,D
+2026-03-20,2025-26,,AFC Bournemouth,Manchester United FC,2,2,FINISHED,D
+2026-03-21,2025-26,,Brighton & Hove Albion FC,Liverpool FC,2,1,FINISHED,H
+2026-03-21,2025-26,,Fulham FC,Burnley FC,3,1,FINISHED,H
+2026-03-21,2025-26,,Everton FC,Chelsea FC,3,0,FINISHED,H
+2026-03-21,2025-26,,Leeds United FC,Brentford FC,0,0,FINISHED,D
+2026-03-22,2025-26,,Newcastle United FC,Sunderland AFC,1,2,FINISHED,A
+2026-03-22,2025-26,,Aston Villa FC,West Ham United FC,2,0,FINISHED,H
+2026-03-22,2025-26,,Tottenham Hotspur FC,Nottingham Forest FC,0,3,FINISHED,A
+2026-04-10,2025-26,,West Ham United FC,Wolverhampton Wanderers FC,4,0,FINISHED,H
+2026-04-11,2025-26,,Arsenal FC,AFC Bournemouth,1,2,FINISHED,A
+2026-04-11,2025-26,,Brentford FC,Everton FC,2,2,FINISHED,D
+2026-04-11,2025-26,,Burnley FC,Brighton & Hove Albion FC,0,2,FINISHED,A
+2026-04-11,2025-26,,Liverpool FC,Fulham FC,2,0,FINISHED,H
+2026-04-12,2025-26,,Crystal Palace FC,Newcastle United FC,2,1,FINISHED,H
+2026-04-12,2025-26,,Nottingham Forest FC,Aston Villa FC,1,1,FINISHED,D
+2026-04-12,2025-26,,Sunderland AFC,Tottenham Hotspur FC,1,0,FINISHED,H
+2026-04-12,2025-26,,Chelsea FC,Manchester City FC,0,3,FINISHED,A
+2026-04-13,2025-26,,Manchester United FC,Leeds United FC,1,2,FINISHED,A
+2026-04-18,2025-26,,Brentford FC,Fulham FC,0,0,FINISHED,D
+2026-04-18,2025-26,,Leeds United FC,Wolverhampton Wanderers FC,3,0,FINISHED,H
+2026-04-18,2025-26,,Newcastle United FC,AFC Bournemouth,1,2,FINISHED,A
+2026-04-18,2025-26,,Tottenham Hotspur FC,Brighton & Hove Albion FC,2,2,FINISHED,D
+2026-04-18,2025-26,,Chelsea FC,Manchester United FC,0,1,FINISHED,A
+2026-04-19,2025-26,,Aston Villa FC,Sunderland AFC,4,3,FINISHED,H
+2026-04-19,2025-26,,Everton FC,Liverpool FC,1,2,FINISHED,A
+2026-04-19,2025-26,,Nottingham Forest FC,Burnley FC,4,1,FINISHED,H
+2026-04-19,2025-26,,Manchester City FC,Arsenal FC,2,1,FINISHED,H
+2026-04-20,2025-26,,Crystal Palace FC,West Ham United FC,0,0,FINISHED,D
+2026-04-21,2025-26,,Brighton & Hove Albion FC,Chelsea FC,3,0,FINISHED,H
+2026-04-22,2025-26,,AFC Bournemouth,Leeds United FC,2,2,FINISHED,D
+2026-04-22,2025-26,,Burnley FC,Manchester City FC,0,1,FINISHED,A
+2026-04-24,2025-26,,Sunderland AFC,Nottingham Forest FC,0,5,FINISHED,A
+2026-04-25,2025-26,,Fulham FC,Aston Villa FC,1,0,FINISHED,H
+2026-04-25,2025-26,,Liverpool FC,Crystal Palace FC,3,1,FINISHED,H
+2026-04-25,2025-26,,West Ham United FC,Everton FC,2,1,FINISHED,H
+2026-04-25,2025-26,,Wolverhampton Wanderers FC,Tottenham Hotspur FC,0,1,FINISHED,A
+2026-04-25,2025-26,,Arsenal FC,Newcastle United FC,1,0,FINISHED,H
+2026-04-27,2025-26,,Manchester United FC,Brentford FC,2,1,FINISHED,H
+2026-05-01,2025-26,,Leeds United FC,Burnley FC,3,1,FINISHED,H
+2026-05-02,2025-26,,Brentford FC,West Ham United FC,3,0,FINISHED,H
+2026-05-02,2025-26,,Newcastle United FC,Brighton & Hove Albion FC,3,1,FINISHED,H
+2026-05-02,2025-26,,Wolverhampton Wanderers FC,Sunderland AFC,1,1,FINISHED,D
+2026-05-02,2025-26,,Arsenal FC,Fulham FC,3,0,FINISHED,H
+2026-05-03,2025-26,,AFC Bournemouth,Crystal Palace FC,3,0,FINISHED,H
+2026-05-03,2025-26,,Manchester United FC,Liverpool FC,3,2,FINISHED,H
+2026-05-03,2025-26,,Aston Villa FC,Tottenham Hotspur FC,1,2,FINISHED,A
+2026-05-04,2025-26,,Chelsea FC,Nottingham Forest FC,1,3,FINISHED,A
+2026-05-04,2025-26,,Everton FC,Manchester City FC,3,3,FINISHED,D
+2026-05-09,2025-26,,Liverpool FC,Chelsea FC,1,1,FINISHED,D
+2026-05-09,2025-26,,Brighton & Hove Albion FC,Wolverhampton Wanderers FC,3,0,FINISHED,H
+2026-05-09,2025-26,,Fulham FC,AFC Bournemouth,0,1,FINISHED,A
+2026-05-09,2025-26,,Sunderland AFC,Manchester United FC,0,0,FINISHED,D
+2026-05-09,2025-26,,Manchester City FC,Brentford FC,3,0,FINISHED,H
+2026-05-10,2025-26,,Burnley FC,Aston Villa FC,2,2,FINISHED,D
+2026-05-10,2025-26,,Crystal Palace FC,Everton FC,2,2,FINISHED,D
+2026-05-10,2025-26,,Nottingham Forest FC,Newcastle United FC,1,1,FINISHED,D
+2026-05-10,2025-26,,West Ham United FC,Arsenal FC,0,1,FINISHED,A
+2026-05-11,2025-26,,Tottenham Hotspur FC,Leeds United FC,1,1,FINISHED,D
+2026-05-13,2025-26,,Manchester City FC,Crystal Palace FC,3,0,FINISHED,H
+2026-05-15,2025-26,,Aston Villa FC,Liverpool FC,4,2,FINISHED,H
+2026-05-17,2025-26,,Manchester United FC,Nottingham Forest FC,3,2,FINISHED,H
+2026-05-17,2025-26,,Brentford FC,Crystal Palace FC,2,2,FINISHED,D
+2026-05-17,2025-26,,Everton FC,Sunderland AFC,1,3,FINISHED,A
+2026-05-17,2025-26,,Leeds United FC,Brighton & Hove Albion FC,1,0,FINISHED,H
+2026-05-17,2025-26,,Wolverhampton Wanderers FC,Fulham FC,1,1,FINISHED,D
+2026-05-17,2025-26,,Newcastle United FC,West Ham United FC,3,1,FINISHED,H
+2026-05-18,2025-26,,Arsenal FC,Burnley FC,1,0,FINISHED,H
+2026-05-19,2025-26,,AFC Bournemouth,Manchester City FC,1,1,FINISHED,D
+2026-05-19,2025-26,,Chelsea FC,Tottenham Hotspur FC,2,1,FINISHED,H
+2026-05-24,2025-26,,Brighton & Hove Albion FC,Manchester United FC,0,3,FINISHED,A
+2026-05-24,2025-26,,Burnley FC,Wolverhampton Wanderers FC,1,1,FINISHED,D
+2026-05-24,2025-26,,Crystal Palace FC,Arsenal FC,1,2,FINISHED,A
+2026-05-24,2025-26,,Fulham FC,Newcastle United FC,2,0,FINISHED,H
+2026-05-24,2025-26,,Liverpool FC,Brentford FC,1,1,FINISHED,D
+2026-05-24,2025-26,,Manchester City FC,Aston Villa FC,1,2,FINISHED,A
+2026-05-24,2025-26,,Nottingham Forest FC,AFC Bournemouth,1,1,FINISHED,D
+2026-05-24,2025-26,,Sunderland AFC,Chelsea FC,2,1,FINISHED,H
+2026-05-24,2025-26,,Tottenham Hotspur FC,Everton FC,1,0,FINISHED,H
+2026-05-24,2025-26,,West Ham United FC,Leeds United FC,3,0,FINISHED,H

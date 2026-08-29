@@ -138,7 +138,7 @@ export default function Fixtures() {
           <div className="flex items-center justify-between mb-6">
             <div>
               <h1 className={`text-4xl font-bold ${textPrimary} mb-2`}>Fixtures & Results</h1>
-              <p className={`text-lg ${textSecondary}`}>2025-2026 Season</p>
+              <p className={`text-lg ${textSecondary}`}>2026-2027 Season</p>
             </div>
           </div>
 

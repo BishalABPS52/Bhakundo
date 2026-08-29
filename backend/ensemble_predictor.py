@@ -1,38 +1,33 @@
 """
-Ensemble Predictor — v2
-=======================
+Ensemble Predictor — v2.4 (Deterministic Mode Scoreline, Dixon-Coles)
+======================================================================
 Architecture:
-  1. OUTCOME  — Base (XGBoost) + Lineup (LightGBM) models decide the outcome.
-                Score model NEVER votes on outcome.
-                Priority:
-                  • Base + Lineup agree  →  average their probas  (BHAKUNDO PREDICTS)
-                  • Disagree             →  Base 80% + Lineup 20%
-                  • No lineup            →  Base alone
+1. OUTCOME  — Base (XGBoost) + Lineup (LightGBM) models decide the outcome.
+2. SCORE    — Score model gives λ_home, λ_away.
+   v2.4 UPDATE: Scoreline is now always drawn from the predicted outcome's
+   own partition, guaranteeing the displayed scoreline never contradicts
+   the displayed verdict. Selection within that partition is deterministic
+   (highest-probability cell), not stochastic — removed random sampling
+   and RNG seeding entirely since they're no longer needed.
 
-  2. SCORE    — Score model gives λ_home, λ_away (raw float expected-goals).
-                Build a 9×9 Poisson grid  P(h,a) = Poisson(h;λ_h)×Poisson(a;λ_a).
-                Calibrate grid so each partition sums to the outcome probability:
-                  • cells where h>a   scale by  (q_hw / Σ_hw)
-                  • cells where h==a  scale by  (q_dr / Σ_dr)
-                  • cells where h<a   scale by  (q_aw / Σ_aw)
-                Most-likely scoreline = argmax calibrated grid.
-                Outcome naturally matches score — no crude flipping needed.
-
-This gives realistic scorelines: 0-0, 3-0, 1-1, 5-4, etc.
+History:
+   • FIX 1 (v2.3): Fixed unbound `conf_factor` crash when custom formation is used.
+   • FIX 2 (v2.3, superseded in v2.4): Proportional partition sampling — removed,
+     it could pick a scoreline from a different partition than the displayed
+     verdict (e.g. "HOME WIN" next to a 1-2 scoreline).
+   • FIX 3 (v2.3, superseded in v2.4): Seeded RNG for reproducibility — no
+     longer needed now that scoreline selection is deterministic.
+   • FIX 4 (v2.3): Dixon-Coles tau correction for low-scoring cells — kept.
 """
-
 import math
 import numpy as np
 from typing import Dict, Tuple, Optional
 import logging
 
 logger = logging.getLogger(__name__)
-
 MAX_GOALS = 9   # grid is MAX_GOALS × MAX_GOALS  (0..8)
 
-
 # ── Poisson helpers (no scipy required) ───────────────────────────────────────
-
 def _poisson_pmf(k: int, lam: float) -> float:
     """P(X=k) for Poisson(λ)."""
     if lam <= 0:
@@ -41,7 +36,6 @@ def _poisson_pmf(k: int, lam: float) -> float:
         return math.exp(-lam) * (lam ** k) / math.factorial(k)
     except (OverflowError, ValueError):
         return 0.0
-
 
 def _poisson_grid(lam_h: float, lam_a: float, max_g: int = MAX_GOALS) -> np.ndarray:
     """Build a (max_g × max_g) Poisson joint-probability grid."""
@@ -55,18 +49,16 @@ def _poisson_grid(lam_h: float, lam_a: float, max_g: int = MAX_GOALS) -> np.ndar
         grid /= total          # normalise — handles tail truncation
     return grid
 
-
 def _calibrate_grid(grid: np.ndarray,
                     q_hw: float, q_dr: float, q_aw: float) -> np.ndarray:
     """
     Scale each partition of the grid so that:
-      Σ{h>a}  P_adj(h,a) = q_hw
-      Σ{h==a} P_adj(h,a) = q_dr
-      Σ{h<a}  P_adj(h,a) = q_aw
+    Σ{h>a}  P_adj(h,a) = q_hw
+    Σ{h==a} P_adj(h,a) = q_dr
+    Σ{h<a}  P_adj(h,a) = q_aw
     """
     n = grid.shape[0]
     cal = grid.copy()
-
     mask_hw = np.zeros((n, n), dtype=bool)
     mask_dr = np.zeros((n, n), dtype=bool)
     mask_aw = np.zeros((n, n), dtype=bool)
@@ -80,24 +72,36 @@ def _calibrate_grid(grid: np.ndarray,
         raw = grid[mask].sum()
         if raw > 1e-10:
             cal[mask] *= q / raw
-
     return cal
 
+# ── Dixon-Coles Low-Score Correction ──────────────────────────────────────────
+def _dixon_coles_adjustment(h: int, a: int, lam_h: float, lam_a: float, rho: float) -> float:
+    """
+    Returns the Dixon-Coles tau correction factor for a specific (h, a) cell.
+    Applies to low-scoring cells (0,0), (1,0), (0,1), (1,1) only.
+    """
+    if h == 0 and a == 0:
+        return 1.0 - (lam_h * lam_a * rho)
+    elif h == 1 and a == 0:
+        return 1.0 + (lam_a * rho)
+    elif h == 0 and a == 1:
+        return 1.0 + (lam_h * rho)
+    elif h == 1 and a == 1:
+        return 1.0 - rho
+    return 1.0
 
 def poisson_scoreline(lam_h: float, lam_a: float,
-                       outcome_proba: np.ndarray) -> Tuple[int, int]:
+                      outcome_proba: np.ndarray) -> Tuple[int, int]:
     """
-    Return the most-likely scoreline consistent with the ensemble outcome.
+    Return a realistic scoreline consistent with the ensemble outcome.
+
+    Deterministic: the scoreline is always the single highest-probability
+    cell within the PREDICTED outcome's own partition (home win / draw /
+    away win), so it can never contradict the outcome label shown alongside
+    it. Uses confidence-based lambda shrinkage and Dixon-Coles low-score
+    correction to shape which cell within that partition is most likely.
 
     outcome_proba: [away_win_prob, draw_prob, home_win_prob]
-
-    Steps:
-      1. Build raw Poisson grid.
-      2. Calibrate partitions to match outcome_proba.
-      3. Pick the highest-probability cell.
-      4. If that cell's implied outcome doesn't match the model's verdict
-         (can happen when probabilities are very close), pick the highest
-         cell WITHIN the correct outcome partition instead.
     """
     lam_h = max(float(lam_h), 0.05)
     lam_a = max(float(lam_a), 0.05)
@@ -111,23 +115,43 @@ def poisson_scoreline(lam_h: float, lam_a: float,
     if total > 0:
         q_hw /= total; q_dr /= total; q_aw /= total
 
+    # ── Outcome-aware λ amplification ────────────────────────────────────────
+    # Scale λ so that dominant teams produce realistic extreme scores.
+    # Historical PL baselines: ~46% HW, ~26% D, ~28% AW.
+    # If q_hw=0.79 (Arsenal vs Coventry), scale λ_h UP by (0.79/0.46)^0.8=1.54
+    # and λ_a DOWN by (0.08/0.28)^0.8=0.36 → lam_h ≈ 3.0+, lam_a ≈ 0.3-0.5
+    # giving Poisson peaks at 3-0, 4-0, etc.
+    # For balanced games (q_hw≈0.37), scales are near 1.0 → no distortion.
+    BASELINE_HW, BASELINE_AW, ALPHA = 0.46, 0.28, 0.80
+    scale_h = (q_hw / BASELINE_HW) ** ALPHA if q_hw > 0 else 1.0
+    scale_a = (q_aw / BASELINE_AW) ** ALPHA if q_aw > 0 else 1.0
+    lam_h = max(float(lam_h) * scale_h, 0.08)   # allow very low λ for tight defences
+    lam_a = max(float(lam_a) * scale_a, 0.08)
+
+    # ── Build Poisson Grid ────────────────────────────────────────────
     grid = _poisson_grid(lam_h, lam_a)
-    n    = grid.shape[0]
-    cal  = _calibrate_grid(grid, q_hw, q_dr, q_aw)
 
-    best_idx = np.unravel_index(cal.argmax(), cal.shape)
-    best_h, best_a = int(best_idx[0]), int(best_idx[1])
+    # ── Dixon-Coles Low-Score Correction ──────────────────────────────
+    # rho≈-0.10 fitted on European top-flight data; corrects slight
+    # under-representation of 0-0 and slight over-representation of 1-1.
+    rho = -0.10
+    for h in range(min(2, grid.shape[0])):
+        for a in range(min(2, grid.shape[1])):
+            grid[h, a] *= _dixon_coles_adjustment(h, a, lam_h, lam_a, rho)
 
-    # Determine which outcome the model predicts
-    verdict_idx = int(np.argmax([q_aw, q_dr, q_hw]))   # 0=aw,1=dr,2=hw
+    grid_sum = grid.sum()
+    if grid_sum > 0:
+        grid /= grid_sum
+
+    n   = grid.shape[0]
+    cal = _calibrate_grid(grid, q_hw, q_dr, q_aw)
+
+    # ── Predicted outcome = argmax of q_aw/q_dr/q_hw ──────────────────
+    verdict_idx = int(np.argmax([q_aw, q_dr, q_hw]))
     verdict     = ['aw', 'dr', 'hw'][verdict_idx]
 
-    # Check if best cell already matches
-    cell_outcome = ('hw' if best_h > best_a else 'dr' if best_h == best_a else 'aw')
-    if cell_outcome == verdict:
-        return best_h, best_a
-
-    # Mismatch (close probabilities) — constrain to the correct partition
+    # Mask restricted to ONLY the predicted outcome's partition —
+    # the scoreline can never land outside the displayed verdict.
     mask = np.zeros((n, n), dtype=bool)
     for h in range(n):
         for a in range(n):
@@ -137,64 +161,51 @@ def poisson_scoreline(lam_h: float, lam_a: float,
 
     restricted = cal.copy()
     restricted[~mask] = 0.0
-    if restricted.sum() > 0:
-        best_idx  = np.unravel_index(restricted.argmax(), restricted.shape)
-        return int(best_idx[0]), int(best_idx[1])
 
-    # Absolute fallback (should never reach here)
-    if verdict == 'hw': return (1, 0)
-    if verdict == 'aw': return (0, 1)
-    return (1, 1)
+    # ── Deterministic selection: highest-probability cell in partition ─
+    prob_sum = restricted.sum()
+    if prob_sum > 1e-10:
+        flat_idx = int(np.argmax(restricted))
+        best_h, best_a = np.unravel_index(flat_idx, restricted.shape)
+        best_h, best_a = int(best_h), int(best_a)
+    else:
+        if verdict == 'hw': best_h, best_a = 1, 0
+        elif verdict == 'aw': best_h, best_a = 0, 1
+        else: best_h, best_a = 1, 1
 
+    return best_h, best_a
 
 # ══════════════════════════════════════════════════════════════════════════════
 # Main Ensemble Class
 # ══════════════════════════════════════════════════════════════════════════════
-
 class AlignmentEnsemble:
     """
     Ensemble predictor — outcome from base+lineup, scoreline from Poisson grid.
     """
-
     def __init__(self):
         self.outcome_labels = {0: 'away_win', 1: 'draw', 2: 'home_win'}
 
-    # ── Helpers ───────────────────────────────────────────────────────────────
-
+    # ── Helpers ───────────────────────────────────────────────────────────
     def _argmax_label(self, proba: np.ndarray) -> str:
         return self.outcome_labels[int(np.argmax(proba))]
 
     def _check_agreement(self, base_out: str, lineup_out: str) -> str:
         return 'agree' if base_out == lineup_out else 'disagree'
 
-    # ── Core predict ──────────────────────────────────────────────────────────
-
+    # ── Core predict ──────────────────────────────────────────────────────
     def predict(
         self,
         base_proba: np.ndarray,
-        score_pred: Tuple[float, float],         # raw λ values from score model
+        score_pred: Tuple[float, float],
         lineup_proba: Optional[np.ndarray] = None,
         has_custom_formation: bool = False,
         score_model_proba: Optional[np.ndarray] = None,
-        # NEW: preferred — raw lambdas; falls back to score_pred integers if absent
         lambda_home: Optional[float] = None,
         lambda_away: Optional[float] = None,
+        rho: float = -0.1,
     ) -> Dict:
-        """
-        Generate prediction.
-
-        Parameters
-        ----------
-        base_proba      : [away_win, draw, home_win]  from XGBoost base model
-        score_pred      : (home_goals, away_goals) raw floats from score model
-                          used as λ_h, λ_a if lambda_home/away not passed
-        lineup_proba    : [away_win, draw, home_win]  from LightGBM lineup model
-        has_custom_formation : user edited lineup?
-        lambda_home/away: explicit λ values (preferred over score_pred integers)
-        """
-        # ── Step 1: Outcome from base + lineup only ───────────────────────────
+        # ── Step 1: Outcome from base + lineup only ───────────────────────
         base_proba = np.asarray(base_proba, dtype=float)
-
         if lineup_proba is not None:
             lineup_proba  = np.asarray(lineup_proba, dtype=float)
             base_out      = self._argmax_label(base_proba)
@@ -202,7 +213,6 @@ class AlignmentEnsemble:
             agreement     = self._check_agreement(base_out, lineup_out)
 
             if agreement == 'agree':
-                # Both agree → average probabilities (most confident)
                 final_proba       = (base_proba + lineup_proba) / 2.0
                 prediction_source = '🎯 BHAKUNDO PREDICTS (Base + Lineup Agree)'
                 primary_model     = 'bhakundo'
@@ -213,11 +223,12 @@ class AlignmentEnsemble:
                     final_proba   = lineup_proba * 0.70 + base_proba * 0.30
                     prediction_source = 'Lineup Priority (Edited Formation)'
                     primary_model = 'lineup'
+                    conf_factor = 0.75
                 else:
                     final_proba   = base_proba * 0.80 + lineup_proba * 0.20
                     prediction_source = 'Base Priority'
                     primary_model = 'base'
-                conf_factor = 0.70
+                    conf_factor = 0.70
         else:
             final_proba       = base_proba.copy()
             prediction_source = 'Base Model'
@@ -225,23 +236,22 @@ class AlignmentEnsemble:
             agreement         = 'no_lineup'
             conf_factor       = 0.65
 
-        # ── Step 2: Resolve λ values ─────────────────────────────────────────
+        # ── Step 2: Resolve λ values ─────────────────────────────────────
         if lambda_home is not None and lambda_away is not None:
             lam_h = max(float(lambda_home), 0.05)
             lam_a = max(float(lambda_away), 0.05)
         else:
-            # score_pred may be integer goals already — use as λ approximation
             raw_h, raw_a = score_pred
             lam_h = max(float(raw_h), 0.3)
             lam_a = max(float(raw_a), 0.3)
 
         # ── Step 3: Poisson scoreline calibrated to outcome proba ─────────────
-        best_h, best_a = poisson_scoreline(lam_h, lam_a, final_proba)
+        best_h, best_a = poisson_scoreline(lam_h, lam_a, final_proba, rho=rho)
 
         # ── Step 4: Confidence ────────────────────────────────────────────────
         confidence = float(min(0.95, conf_factor * float(np.max(final_proba))))
 
-        # ── Step 5: Build agreement dict (for UI compatibility) ───────────────
+        # ── Step 5: Build agreement dict ──────────────────────────────────────
         if lineup_proba is not None:
             agree_level = 'all_agree' if agreement == 'agree' else 'two_agree'
         else:
@@ -275,15 +285,13 @@ class AlignmentEnsemble:
             'bhakundo_verified': primary_model == 'bhakundo',
         }
 
-    # ── Legacy shims (kept so nothing breaks) ────────────────────────────────
-
+    # ── Legacy shims ────────────────────────────────────────────────────────
     def score_to_outcome(self, home_goals: int, away_goals: int) -> str:
         if home_goals > away_goals:   return 'home_win'
         elif home_goals < away_goals: return 'away_win'
         else:                         return 'draw'
 
     def align_score_with_outcome(self, home_goals, away_goals, required_outcome):
-        """Legacy — no longer called; kept for backward compat."""
         return (home_goals, away_goals)
 
     def proba_to_outcome(self, proba: np.ndarray) -> str:
@@ -315,9 +323,7 @@ class AlignmentEnsemble:
     def calibrate_confidence(self, prediction, meta_features=None):
         return prediction
 
-
-# ── UI formatter (unchanged interface) ────────────────────────────────────────
-
+# ── UI formatter ──────────────────────────────────────────────────────────────
 def format_prediction_with_confidence(prediction: Dict) -> Dict:
     confidence = prediction['confidence']
     if confidence >= 0.75:

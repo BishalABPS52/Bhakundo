@@ -20,6 +20,7 @@ PROJECT_ROOT = Path(__file__).resolve().parent.parent.parent
 sys.path.insert(0, str(PROJECT_ROOT))
 
 from dotenv import load_dotenv
+from backend.ensemble_predictor import poisson_scoreline
 load_dotenv(PROJECT_ROOT / 'backend' / '.env')
 
 MODELS_DIR = PROJECT_ROOT / 'required' / 'data' / 'models'
@@ -237,8 +238,10 @@ def predict_match(home, away, gw):
     vec_sc2 = scaler_sc.transform([sc_vec])
     hg_pred = np.mean([m.predict(vec_sc2)[0] for m in score_h_models])
     ag_pred = np.mean([m.predict(vec_sc2)[0] for m in score_a_models])
-    hg_pred = max(0, round(hg_pred, 1))
-    ag_pred = max(0, round(ag_pred, 1))
+    # Use stochastic Poisson sampling for realistic scorelines (0-0, 3-1, etc.)
+    # outcome_probs is [home, draw, away], poisson_scoreline expects [away, draw, home]
+    outcome_proba = np.array([outcome_probs[2], outcome_probs[1], outcome_probs[0]])
+    hg_pred, ag_pred = poisson_scoreline(hg_pred, ag_pred, outcome_proba)
 
     return {
         'outcome': pred_outcome,

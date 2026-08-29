@@ -483,14 +483,14 @@ def train_score_models(df_feat, feature_cols):
     Xte_sc = sc.transform(X[split:])
     wtr = w[:split]
 
-    xp = dict(n_estimators=300, max_depth=5, learning_rate=0.05,
+    xp = dict(n_estimators=400, max_depth=6, learning_rate=0.04,
               subsample=0.8, colsample_bytree=0.8, random_state=42,
               n_jobs=-1, objective='count:poisson')
-    lp = dict(n_estimators=300, learning_rate=0.05, num_leaves=40,
-              max_depth=5, subsample=0.8, colsample_bytree=0.8,
-              random_state=42, n_jobs=-1, objective='regression_l2', verbose=-1)
-    cp = dict(iterations=250, learning_rate=0.05, depth=5, l2_leaf_reg=3,
-              random_seed=42, verbose=0, loss_function='MAE')
+    lp = dict(n_estimators=400, learning_rate=0.04, num_leaves=50,
+              max_depth=6, subsample=0.8, colsample_bytree=0.8,
+              random_state=42, n_jobs=-1, objective='poisson', verbose=-1)
+    cp = dict(iterations=350, learning_rate=0.04, depth=6, l2_leaf_reg=3,
+              random_seed=42, verbose=0, loss_function='Poisson')
 
     results = {}
     for tname, ytr, yte in [('home', y_h[:split], y_h[split:]),
