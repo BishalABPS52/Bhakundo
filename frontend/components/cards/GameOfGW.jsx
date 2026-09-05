@@ -297,7 +297,8 @@ export default function GameOfGW({ darkMode }) {
         {/* League row */}
         <div className={`flex items-center gap-2 px-5 py-2 border-b ${divider}`}>
           <span className="w-2 h-2 rounded-full bg-yellow-400 shadow-[0_0_6px_#facc15]" />
-          <span className={`text-xs font-semibold uppercase tracking-wide ${muted}`}>🏴󠁧󠁢󠁥󠁮󠁧󠁿 Premier League</span>
+          <Image src="/league-logos/pl.png" alt="Premier League" width={20} height={20} className="h-5 w-5 object-contain" />
+          <span className={`text-xs font-semibold uppercase tracking-wide ${muted}`}>Premier League</span>
           {data.gameweek && <span className={`ml-auto text-xs ${muted}`}>Gameweek {data.gameweek}</span>}
         </div>
 

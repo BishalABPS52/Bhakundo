@@ -101,7 +101,7 @@ def poisson_scoreline(lam_h: float, lam_a: float,
     it. Uses confidence-based lambda shrinkage and Dixon-Coles low-score
     correction to shape which cell within that partition is most likely.
 
-    outcome_proba: [away_win_prob, draw_prob, home_win_prob]
+    outcome_proba: [home_win_prob, draw_prob, away_win_prob]
     """
     lam_h = max(float(lam_h), 0.05)
     lam_a = max(float(lam_a), 0.05)
@@ -146,9 +146,8 @@ def poisson_scoreline(lam_h: float, lam_a: float,
     n   = grid.shape[0]
     cal = _calibrate_grid(grid, q_hw, q_dr, q_aw)
 
-    # ── Predicted outcome = argmax of q_aw/q_dr/q_hw ──────────────────
-    verdict_idx = int(np.argmax([q_aw, q_dr, q_hw]))
-    verdict     = ['aw', 'dr', 'hw'][verdict_idx]
+    # ── Predicted outcome from canonical [home, draw, away] order ─────
+    verdict = ['hw', 'dr', 'aw'][int(np.argmax([q_hw, q_dr, q_aw]))]
 
     # Mask restricted to ONLY the predicted outcome's partition —
     # the scoreline can never land outside the displayed verdict.
@@ -203,39 +202,51 @@ class AlignmentEnsemble:
         lambda_home: Optional[float] = None,
         lambda_away: Optional[float] = None,
     ) -> Dict:
-        # ── Step 1: Outcome from base + lineup only ───────────────────────
+        """
+        Prediction pipeline (VERDICT FIRST):
+        1. Decide outcome from base_model + lineup_model consensus
+        2. Validate & calibrate λ values align with outcome
+        3. Call poisson_scoreline with outcome-calibrated λ values
+        """
         base_proba = np.asarray(base_proba, dtype=float)
+        
+        # ── STEP 1: Determine VERDICT from base + lineup ──────────────────────
         if lineup_proba is not None:
-            lineup_proba  = np.asarray(lineup_proba, dtype=float)
-            base_out      = self._argmax_label(base_proba)
-            lineup_out    = self._argmax_label(lineup_proba)
-            agreement     = self._check_agreement(base_out, lineup_out)
-
+            lineup_proba = np.asarray(lineup_proba, dtype=float)
+            base_out   = self._argmax_label(base_proba)
+            lineup_out = self._argmax_label(lineup_proba)
+            agreement  = 'agree' if base_out == lineup_out else 'disagree'
+            
             if agreement == 'agree':
-                final_proba       = (base_proba + lineup_proba) / 2.0
-                prediction_source = '🎯 BHAKUNDO PREDICTS (Base + Lineup Agree)'
-                primary_model     = 'bhakundo'
-                conf_factor       = 0.88
+                # Both models agree → average probabilities
+                final_proba = (base_proba + lineup_proba) / 2.0
+                primary_model = 'consensus'
+                conf_factor = 0.88
             else:
-                # Disagree → base leads (80%) unless user edited formation
+                # Disagreement → apply priority based on formation edit
                 if has_custom_formation:
-                    final_proba   = lineup_proba * 0.70 + base_proba * 0.30
-                    prediction_source = 'Lineup Priority (Edited Formation)'
+                    # User edited formation → lineup is primary (70%), base is secondary (30%)
+                    final_proba = lineup_proba * 0.70 + base_proba * 0.30
                     primary_model = 'lineup'
                     conf_factor = 0.75
                 else:
-                    final_proba   = base_proba * 0.80 + lineup_proba * 0.20
-                    prediction_source = 'Base Priority'
+                    # No formation edit → base is primary (80%), lineup is secondary (20%)
+                    final_proba = base_proba * 0.80 + lineup_proba * 0.20
                     primary_model = 'base'
                     conf_factor = 0.70
         else:
-            final_proba       = base_proba.copy()
-            prediction_source = 'Base Model'
-            primary_model     = 'base'
-            agreement         = 'no_lineup'
-            conf_factor       = 0.65
+            # No lineup data → base model only
+            final_proba = base_proba.copy()
+            primary_model = 'base'
+            agreement = 'no_lineup'
+            conf_factor = 0.65
 
-        # ── Step 2: Resolve λ values ─────────────────────────────────────
+        # Verdict is the argmax of final_proba (outcome that base+lineup decided)
+        verdict_idx = int(np.argmax(final_proba))
+        verdict = self.outcome_labels[verdict_idx]
+        verdict_proba = float(final_proba[verdict_idx])
+
+        # ── STEP 2: Get λ values from score model ─────────────────────────────
         if lambda_home is not None and lambda_away is not None:
             lam_h = max(float(lambda_home), 0.05)
             lam_a = max(float(lambda_away), 0.05)
@@ -244,27 +255,38 @@ class AlignmentEnsemble:
             lam_h = max(float(raw_h), 0.3)
             lam_a = max(float(raw_a), 0.3)
 
-        # ── Step 3: Poisson scoreline calibrated to outcome proba ─────────────
+        # ── STEP 3: Validate λ alignment with verdict ─────────────────────────
+        # Ensure λ values support the predicted verdict
+        # If verdict says HW but λ_away > λ_home, amplify λ_home proportional to verdict_proba
+        if verdict == 'home_win':
+            if lam_a > lam_h:
+                # Score model contradicts verdict → boost home λ
+                ratio = (final_proba[0] / (final_proba[0] + final_proba[2] + 1e-6))
+                lam_h = lam_h * (1.0 + ratio * 0.5)  # boost by up to 50%
+        elif verdict == 'away_win':
+            if lam_h > lam_a:
+                # Score model contradicts verdict → boost away λ
+                ratio = (final_proba[2] / (final_proba[0] + final_proba[2] + 1e-6))
+                lam_a = lam_a * (1.0 + ratio * 0.5)  # boost by up to 50%
+        elif verdict == 'draw':
+            # For draw: keep λ values balanced
+            avg_lambda = (lam_h + lam_a) / 2.0
+            lam_h = lam_a = avg_lambda
+
+        # ── STEP 4: Generate scoreline after the verdict is final ─────────────
         best_h, best_a = poisson_scoreline(lam_h, lam_a, final_proba)
 
-        # ── Step 4: Confidence ────────────────────────────────────────────────
-        confidence = float(min(0.95, conf_factor * float(np.max(final_proba))))
+        # ── STEP 5: Calculate confidence ──────────────────────────────────────
+        confidence = float(min(0.95, conf_factor * verdict_proba))
 
-        # ── Step 5: Build agreement dict ──────────────────────────────────────
+        # ── STEP 6: Build result dictionary ───────────────────────────────────
         if lineup_proba is not None:
             agree_level = 'all_agree' if agreement == 'agree' else 'two_agree'
         else:
-            agree_level = 'two_agree'
-
-        agreement_dict = {
-            'level': agree_level,
-            'agreement': 'full' if agreement == 'agree' else 'majority',
-            'outcome': self._argmax_label(final_proba),
-            'confidence_factor': conf_factor,
-        }
+            agree_level = 'base_only'
 
         return {
-            'prediction':   self._argmax_label(final_proba),
+            'prediction':    verdict,
             'probabilities': {
                 'home_win':  float(final_proba[0]),
                 'draw':      float(final_proba[1]),
@@ -274,14 +296,17 @@ class AlignmentEnsemble:
                 'home': best_h,
                 'away': best_a,
             },
-            'lambda_home':  lam_h,
-            'lambda_away':  lam_a,
-            'confidence':   confidence,
-            'agreement':    agreement_dict,
-            'model_used':   primary_model,
-            'prediction_source': prediction_source,
-            'models_aligned': agreement in ('agree', 'all_agree'),
-            'bhakundo_verified': primary_model == 'bhakundo',
+            'lambda_home':   lam_h,
+            'lambda_away':   lam_a,
+            'confidence':    confidence,
+            'models_aligned': agreement == 'agree',
+            'agreement': {
+                'level':             agree_level,
+                'consensus':         'full' if agreement == 'agree' else 'partial',
+                'primary_model':     primary_model,
+                'verdict':           verdict,
+                'verdict_probability': verdict_proba,
+            },
         }
 
     # ── Legacy shims ────────────────────────────────────────────────────────

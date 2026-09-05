@@ -27,7 +27,7 @@ import joblib
 from datetime import datetime
 from sklearn.utils.class_weight import compute_class_weight
 from sklearn.preprocessing import StandardScaler
-from sklearn.metrics import accuracy_score, classification_report, mean_absolute_error
+from sklearn.metrics import accuracy_score, classification_report, mean_absolute_error, mean_squared_error
 from sklearn.linear_model import LogisticRegression
 from sklearn.model_selection import StratifiedKFold
 from imblearn.over_sampling import SMOTE
@@ -134,6 +134,11 @@ def load_all_data():
 
     combined = pd.concat([_align(pl_df), _align(promo_extra)], ignore_index=True)
     combined = combined.sort_values('match_date').reset_index(drop=True)
+    today = pd.Timestamp.now(tz='UTC').normalize()
+    future_count = int((combined['match_date'] > today).sum())
+    if future_count:
+        logger.warning(f"Excluding {future_count:,} future-dated matches after {today.date()}")
+        combined = combined[combined['match_date'] <= today].reset_index(drop=True)
     combined['result'] = np.select(
         [combined['home_goals'] > combined['away_goals'],
          combined['home_goals'] < combined['away_goals']],
@@ -513,6 +518,7 @@ def train_score_models(df_feat, feature_cols):
               random_seed=42, verbose=0, loss_function='Poisson')
 
     results = {}
+    predictions = {}
     for tname, ytr, yte in [('home', y_h[:split], y_h[split:]),
                               ('away', y_a[:split], y_a[split:])]:
         mx = XGBRegressor(**xp); mx.fit(Xtr_sc, ytr, sample_weight=wtr, verbose=False)
@@ -520,8 +526,34 @@ def train_score_models(df_feat, feature_cols):
         mc = CatBoostRegressor(**cp); mc.fit(Xtr_sc, ytr, sample_weight=wtr)
         ens = (mx.predict(Xte_sc) + ml.predict(Xte_sc) + mc.predict(Xte_sc)) / 3.0
         mae = mean_absolute_error(yte, ens)
-        logger.info(f"  {tname} goals MAE: {mae:.4f}")
+        rmse = mean_squared_error(yte, ens) ** 0.5
+        rounded = np.clip(np.rint(ens), 0, 9).astype(int)
+        goal_accuracy = accuracy_score(yte.astype(int), rounded)
+        logger.info(
+            f"  {tname} goals: MAE={mae:.4f}  RMSE={rmse:.4f}  "
+            f"rounded accuracy={goal_accuracy*100:.1f}%"
+        )
         results[tname] = (mx, ml, mc, mae)
+        predictions[tname] = rounded
+
+    actual_home = y_h[split:].astype(int)
+    actual_away = y_a[split:].astype(int)
+    predicted_home = predictions['home']
+    predicted_away = predictions['away']
+    exact_score_accuracy = np.mean(
+        (predicted_home == actual_home) & (predicted_away == actual_away)
+    )
+    within_one_accuracy = np.mean(
+        (np.abs(predicted_home - actual_home) <= 1) &
+        (np.abs(predicted_away - actual_away) <= 1)
+    )
+    score_outcome_accuracy = np.mean(
+        np.sign(predicted_home - predicted_away) ==
+        np.sign(actual_home - actual_away)
+    )
+    logger.info(f"  Exact scoreline accuracy: {exact_score_accuracy*100:.1f}%")
+    logger.info(f"  Within one goal each side: {within_one_accuracy*100:.1f}%")
+    logger.info(f"  Score-implied outcome accuracy: {score_outcome_accuracy*100:.1f}%")
 
     return (results['home'][0], results['home'][1], results['home'][2],
             results['away'][0], results['away'][1], results['away'][2],

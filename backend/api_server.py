@@ -1901,9 +1901,9 @@ async def predict_match(request: PredictionRequest, user: str = Depends(get_curr
             lineup_proba = lineup_model.predict_proba(lineup_feature_scaled)[0]
 
         # Score prediction (outcome-aware - needs outcome probabilities)
-        feature_df['outcome_prob_away']  = float(base_proba[0])
+        feature_df['outcome_prob_home']  = float(base_proba[0])
         feature_df['outcome_prob_draw']  = float(base_proba[1])
-        feature_df['outcome_prob_home']  = float(base_proba[2])
+        feature_df['outcome_prob_away']  = float(base_proba[2])
         feature_df['outcome_prediction'] = int(np.argmax(base_proba))
 
         feature_df_for_score = feature_df.copy()
@@ -1964,13 +1964,16 @@ async def predict_match(request: PredictionRequest, user: str = Depends(get_curr
         base_confidence = float(np.max(base_proba))
         lineup_confidence = float(np.max(lineup_proba))
         score_outcome = 'home_win' if home_goals > away_goals else 'draw' if home_goals == away_goals else 'away_win'
-        score_confidence = 0.80 if aligned_prediction['models_aligned'] else 0.60  # Higher if aligned
         
-        # Determine if models contradict
-        base_pred = 'home_win' if base_proba[2] > max(base_proba[0], base_proba[1]) else 'draw' if base_proba[1] > base_proba[0] else 'away_win'
-        lineup_pred = 'home_win' if lineup_proba[2] > max(lineup_proba[0], lineup_proba[1]) else 'draw' if lineup_proba[1] > lineup_proba[0] else 'away_win'
+        # Determine individual model predictions (with CORRECT indices: 0=HW, 1=D, 2=AW)
+        base_pred = 'home_win' if base_proba[0] > max(base_proba[1], base_proba[2]) else 'draw' if base_proba[1] > max(base_proba[0], base_proba[2]) else 'away_win'
+        lineup_pred = 'home_win' if lineup_proba[0] > max(lineup_proba[1], lineup_proba[2]) else 'draw' if lineup_proba[1] > max(lineup_proba[0], lineup_proba[2]) else 'away_win'
         predictions_list = [base_pred, lineup_pred, score_outcome]
         all_same = len(set(predictions_list)) == 1
+        
+        # Models aligned if base and lineup agree
+        models_consensus = (base_pred == lineup_pred)
+        score_confidence = 0.80 if models_consensus else 0.60  # Higher if base+lineup agree
         
         # PRIORITY RULES:
         # - With edited lineup: Lineup #1, Base #2, Score #3 (Score never highest)
@@ -2032,9 +2035,9 @@ async def predict_match(request: PredictionRequest, user: str = Depends(get_curr
         elif all_same:
             prediction_difficulty = 'MODERATE'
             prediction_statement = f"All models agree - {formatted_prediction['prediction'].replace('_', ' ').title()}"
-        elif aligned_prediction['models_aligned']:
+        elif models_consensus:
             prediction_difficulty = 'MODERATE'
-            prediction_statement = f"Majority consensus - {formatted_prediction['prediction'].replace('_', ' ').title()}"
+            prediction_statement = f"Base + Lineup agree - {formatted_prediction['prediction'].replace('_', ' ').title()}"
         else:
             prediction_difficulty = 'DIFFICULT'
             prediction_statement = f"Mixed signals - {formatted_prediction['prediction'].replace('_', ' ').title()} (uncertain)"
@@ -2056,27 +2059,23 @@ async def predict_match(request: PredictionRequest, user: str = Depends(get_curr
             "confidence": formatted_prediction['confidence_display'],
             "agreement": formatted_prediction['agreement_display'],
             
-            # BHAKUNDO Priority System
-            "prediction_source": aligned_prediction.get('prediction_source', 'Unknown'),
-            "bhakundo_verified": aligned_prediction.get('bhakundo_verified', False),
-            "model_used": aligned_prediction.get('model_used', 'weighted'),
-            
             # Model priorities and individual confidence
             "model_priorities": model_priorities,
             "prediction_difficulty": prediction_difficulty,
             "prediction_statement": prediction_statement,
             "top_priority_model": top_model,
+            "base_and_lineup_consensus": models_consensus,
             
-            # Individual model outputs (for transparency)
+            # Individual model outputs (for transparency) - CORRECT INDICES: 0=HW, 1=D, 2=AW
             "base_outcome_probabilities": {
-                "away_win": float(base_proba[0]),
+                "home_win": float(base_proba[0]),
                 "draw": float(base_proba[1]),
-                "home_win": float(base_proba[2])
+                "away_win": float(base_proba[2])
             },
             "lineup_outcome_probabilities": {
-                "away_win": float(lineup_proba[0]),
+                "home_win": float(lineup_proba[0]),
                 "draw": float(lineup_proba[1]),
-                "home_win": float(lineup_proba[2])
+                "away_win": float(lineup_proba[2])
             },
             "score_outcome": score_outcome,
             
@@ -2166,16 +2165,18 @@ async def predict_match(request: PredictionRequest, user: str = Depends(get_curr
                 predicted_outcome=formatted_prediction['prediction'].replace('_', ' ').title(),
                 predicted_home_goals=home_goals,
                 predicted_away_goals=away_goals,
-                base_home_prob=float(base_proba[2]),
+                # CORRECT INDICES: 0=home_win, 1=draw, 2=away_win
+                base_home_prob=float(base_proba[0]),
                 base_draw_prob=float(base_proba[1]),
-                base_away_prob=float(base_proba[0]),
-                lineup_home_prob=float(lineup_proba[2]),
+                base_away_prob=float(base_proba[2]),
+                lineup_home_prob=float(lineup_proba[0]),
                 lineup_draw_prob=float(lineup_proba[1]),
-                lineup_away_prob=float(lineup_proba[0]),
-                ensemble_home_prob=float(avg_home_prob),
-                ensemble_draw_prob=float(avg_draw_prob),
-                ensemble_away_prob=float(avg_away_prob),
-                ensemble_method=aligned_prediction.get('prediction_source', 'Unknown'),
+                lineup_away_prob=float(lineup_proba[2]),
+                # Ensemble probabilities from final verdict
+                ensemble_home_prob=float(aligned_prediction['probabilities']['home_win']),
+                ensemble_draw_prob=float(aligned_prediction['probabilities']['draw']),
+                ensemble_away_prob=float(aligned_prediction['probabilities']['away_win']),
+                ensemble_method='verdict_first_ensemble',
                 confidence=float(top_confidence),
                 verdict=verdict_text,
                 updated_at=datetime.utcnow(),

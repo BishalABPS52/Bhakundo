@@ -13,12 +13,12 @@ export default function Fixtures() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   const leagues = [
-    { name: 'Premier League', flag: '🏴󠁧󠁢󠁥󠁮󠁧󠁿', available: true },
-    { name: 'La Liga', flag: '🇪🇸', available: false },
-    { name: 'Serie A', flag: '🇮🇹', available: false },
-    { name: 'Bundesliga', flag: '🇩🇪', available: false },
-    { name: 'Ligue 1', flag: '🇫🇷', available: false },
-    { name: 'Champions League', flag: '🏆', available: false }
+    { name: 'Premier League', logo: '/league-logos/pl.png', available: true },
+    { name: 'La Liga', logo: '/league-logos/laliga.png', available: false },
+    { name: 'Serie A', logo: '/league-logos/serie-a.png', available: false },
+    { name: 'Bundesliga', logo: '/league-logos/bundesliga.png', available: false },
+    { name: 'Ligue 1', logo: '/league-logos/ligue-1.png', available: false },
+    { name: 'Champions League', logo: '/league-logos/ucl.png', available: false }
   ];
 
   const bgClass = darkMode ? 'bg-gradient-to-br from-slate-900 via-blue-900 to-slate-900' : 'bg-gradient-to-br from-blue-50 via-white to-blue-50';
@@ -148,9 +148,13 @@ export default function Fixtures() {
               onClick={() => setDropdownOpen(!dropdownOpen)}
               className={`${cardBg} border rounded-xl px-6 py-3 flex items-center space-x-3 hover:shadow-lg transition-all min-w-[250px]`}
             >
-              <span className="text-2xl">
-                {leagues.find(l => l.name === selectedLeague)?.flag}
-              </span>
+              <Image
+                src={leagues.find(l => l.name === selectedLeague)?.logo}
+                alt={`${selectedLeague} logo`}
+                width={28}
+                height={28}
+                className="h-7 w-7 object-contain"
+              />
               <span className={`font-semibold ${textPrimary}`}>
                 {selectedLeague}
               </span>
@@ -167,7 +171,13 @@ export default function Fixtures() {
                       selectedLeague === league.name ? 'bg-blue-500/20' : ''
                     } ${!league.available ? 'opacity-60' : ''}`}
                   >
-                    <span className="text-2xl">{league.flag}</span>
+                    <Image
+                      src={league.logo}
+                      alt={`${league.name} logo`}
+                      width={28}
+                      height={28}
+                      className="h-7 w-7 object-contain"
+                    />
                     <div className="flex-1 text-left">
                       <span className={`font-semibold ${textPrimary} block`}>
                         {league.name}

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Preview: GW1 + GW2 2026-27 predictions using the newly trained v4 models.
+Preview: GW3 2026-27 predictions using the newly trained v4 models.
 Runs standalone — no server needed.
 
 Usage:
@@ -45,7 +45,7 @@ score_a_models = sc['away_models']
 scaler_sc      = sc['scaler']
 score_feats    = sc['feature_columns']
 
-# ── Fetch GW1+GW2 fixtures from DB ────────────────────────────────────────────
+# ── Fetch GW3 fixtures from DB ────────────────────────────────────────────────
 from backend.database import engine
 import sqlalchemy as sa
 
@@ -53,15 +53,17 @@ with engine.connect() as conn:
     rows = conn.execute(sa.text("""
         SELECT gameweek, home_team, away_team, match_date
         FROM actual
-        WHERE season = '2026-27' AND gameweek <= 2
+        WHERE season = '2026-27' AND gameweek = 3
         ORDER BY gameweek, match_date
     """)).fetchall()
 
 fixtures = [{'gw': r[0], 'home': r[1], 'away': r[2], 'date': r[3]} for r in rows]
-print(f"Found {len(fixtures)} fixtures for GW1–GW2")
+print(f"Found {len(fixtures)} fixtures for GW3")
 
 # ── Load historical data for feature computation ───────────────────────────────
 df_hist = pd.read_csv(RAW_DIR / 'pl_2010_2026_train_data.csv')
+promoted_hist = pd.read_csv(RAW_DIR / 'promoted_teams_history.csv')
+df_hist = pd.concat([df_hist, promoted_hist], ignore_index=True)
 df_hist['match_date'] = pd.to_datetime(df_hist['match_date'], utc=True, errors='coerce')
 df_hist = df_hist.dropna(subset=['match_date']).sort_values('match_date').reset_index(drop=True)
 
@@ -238,10 +240,7 @@ def predict_match(home, away, gw):
     vec_sc2 = scaler_sc.transform([sc_vec])
     hg_pred = np.mean([m.predict(vec_sc2)[0] for m in score_h_models])
     ag_pred = np.mean([m.predict(vec_sc2)[0] for m in score_a_models])
-    # Use stochastic Poisson sampling for realistic scorelines (0-0, 3-1, etc.)
-    # outcome_probs is [home, draw, away], poisson_scoreline expects [away, draw, home]
-    outcome_proba = np.array([outcome_probs[2], outcome_probs[1], outcome_probs[0]])
-    hg_pred, ag_pred = poisson_scoreline(hg_pred, ag_pred, outcome_proba)
+    hg_pred, ag_pred = poisson_scoreline(hg_pred, ag_pred, outcome_probs)
 
     return {
         'outcome': pred_outcome,
