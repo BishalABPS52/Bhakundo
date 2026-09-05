@@ -925,10 +925,21 @@ def _v4_h2h(home, away, hist, n=5):
     return {'h2h_n': k, 'h2h_hw': hw, 'h2h_aw': ad, 'h2h_d': dr, 'h2h_hwr': hw / k, 'h2h_avg_g': float(np.mean(goals))}
 
 
-def build_v4_feature_dict(home: str, away: str, gw: int, hist=None) -> Dict:
-    """Build the exact feature dict the v4 model was trained on for one fixture."""
+def build_v4_feature_dict(home: str, away: str, gw: int, hist=None, as_of_date=None) -> Dict:
+    """Build the exact feature dict the v4 model was trained on for one fixture.
+
+    as_of_date: if given, only matches strictly before this date are used —
+    required whenever `hist` may contain matches AFTER the fixture being
+    predicted (e.g. backfilling a past gameweek from a dataset that already
+    has the full season), otherwise later results would leak into the
+    "recent form" features."""
     if hist is None:
         hist = matches_df
+    if as_of_date is not None:
+        cutoff = pd.Timestamp(as_of_date)
+        if cutoff.tzinfo is None and hist['match_date'].dt.tz is not None:
+            cutoff = cutoff.tz_localize(hist['match_date'].dt.tz)
+        hist = hist[hist['match_date'] < cutoff]
     f = {}
 
     for pfx, team, venue in [('home', home, 'all'), ('away', away, 'all'),
@@ -1456,6 +1467,32 @@ async def get_standings(user: str = Depends(get_current_user)):
         return {"standings": standings, "last_updated": datetime.now().isoformat()}
     except Exception as e:
         raise HTTPException(status_code=500, detail=str(e))
+
+
+# European leagues shown in the frontend selector, mapped to their
+# football-data.org free-tier competition codes (these are fixed API codes,
+# NOT arbitrary abbreviations — using anything else 404s against the API).
+OTHER_LEAGUE_CODES = {
+    "La Liga":            "PD",
+    "Serie A":            "SA",
+    "Bundesliga":         "BL1",
+    "Ligue 1":            "FL1",
+    "Champions League":   "CL",
+}
+
+
+@app.get("/standings/other/{league}")
+async def get_other_league_standings(league: str, user: str = Depends(get_current_user)):
+    """Real-time standings for non-PL leagues, fetched live from football-data.org."""
+    code = OTHER_LEAGUE_CODES.get(league)
+    if not code:
+        raise HTTPException(status_code=404, detail=f"Unsupported league: {league}")
+
+    table = football_api.get_standings_for_competition(code)
+    if not table:
+        raise HTTPException(status_code=503, detail=f"Standings unavailable for {league} right now")
+
+    return {"league": league, "standings": table, "last_updated": datetime.now().isoformat()}
 
 
 @app.get("/standings/seasons")

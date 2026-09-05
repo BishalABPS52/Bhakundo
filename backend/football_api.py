@@ -56,6 +56,9 @@ class FootballAPI:
         self._fpl_bootstrap_cache: Optional[Dict] = None
         self._fpl_bootstrap_fetched_at: Optional[datetime] = None
 
+        # In-memory cache for other-league standings (competition_code -> {data, fetched_at})
+        self._standings_cache: Dict[str, Dict] = {}
+
         # Load real 2026-27 season data
         self.real_matches_data = self._load_real_season_data()
                 # Stadium mapping for Premier League teams
@@ -741,6 +744,54 @@ class FootballAPI:
             print(f"  ⚠ sync_actual commit error: {commit_err}")
 
         return {'updated': updated, 'inserted': inserted, 'errors': errors}
+
+    def get_standings_for_competition(self, competition_code: str) -> List[Dict]:
+        """
+        Fetch CURRENT-season standings for any football-data.org free-tier
+        competition (PD=La Liga, SA=Serie A, BL1=Bundesliga, FL1=Ligue 1,
+        CL=Champions League, PL=Premier League, ...).
+        Cached in-memory for 10 min to stay within the free-tier rate limit.
+        Returns a flat list of dicts; Champions League group tables include
+        a 'group' key (e.g. 'GROUP_A'), league tables have 'group': None.
+        """
+        cache = self._standings_cache.get(competition_code)
+        if cache and (datetime.utcnow() - cache['fetched_at']).total_seconds() < 600:
+            return cache['data']
+
+        try:
+            url = f"{self.base_url}/competitions/{competition_code}/standings"
+            response = requests.get(url, headers=self.headers, timeout=10)
+            if response.status_code != 200:
+                print(f"⚠️ get_standings_for_competition({competition_code}) → HTTP {response.status_code}")
+                return cache['data'] if cache else []
+
+            data = response.json()
+            result = []
+            for group in data.get('standings', []):
+                if group.get('type') != 'TOTAL':
+                    continue
+                group_name = group.get('group')
+                for entry in group.get('table', []):
+                    result.append({
+                        'position':        entry.get('position', 0),
+                        'team':            entry.get('team', {}).get('name', ''),
+                        'crest':           entry.get('team', {}).get('crest', ''),
+                        'group':           group_name,
+                        'played':          entry.get('playedGames', 0),
+                        'won':             entry.get('won', 0),
+                        'drawn':           entry.get('draw', 0),
+                        'lost':            entry.get('lost', 0),
+                        'goals_for':       entry.get('goalsFor', 0),
+                        'goals_against':   entry.get('goalsAgainst', 0),
+                        'goal_difference': entry.get('goalDifference', 0),
+                        'points':          entry.get('points', 0),
+                        'form':            entry.get('form', '') or '',
+                    })
+            self._standings_cache[competition_code] = {'data': result, 'fetched_at': datetime.utcnow()}
+            return result
+        except Exception as e:
+            print(f"⚠️ get_standings_for_competition({competition_code}) error: {e}")
+            return cache['data'] if cache else []
 
     def get_standings_for_season(self, season_year: int) -> List[Dict]:
         """
