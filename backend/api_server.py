@@ -260,9 +260,6 @@ async def periodic_result_updater():
     global _training_in_progress
     while True:
         try:
-            sleep_secs = 300 if _is_likely_match_window() else 1800
-            await asyncio.sleep(sleep_secs)
-
             print("🔄 [AUTO-SYNC] Syncing match results…")
             db = get_db_session()
 
@@ -324,6 +321,9 @@ async def periodic_result_updater():
         except Exception as e:
             _training_in_progress = False
             print(f"   ⚠ [AUTO-PIPELINE] error: {e}")
+
+        sleep_secs = 300 if _is_likely_match_window() else 1800
+        await asyncio.sleep(sleep_secs)
 
 # Initialize database on startup
 @app.on_event("startup")
