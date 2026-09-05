@@ -437,31 +437,11 @@ except Exception as e:
     print(f"❌ Error loading models: {e}")
     raise
 
-# Storage for saved predictions
-PREDICTIONS_FILE = 'data/saved_predictions.json'
-
-def load_saved_predictions():
-    """Load saved predictions from file"""
-    if os.path.exists(PREDICTIONS_FILE):
-        with open(PREDICTIONS_FILE, 'r') as f:
-            return json.load(f)
-    return {}
-
-def save_prediction_to_file(match_id: str, prediction_data: dict):
-    """Save a prediction to file"""
-    predictions = load_saved_predictions()
-    predictions[str(match_id)] = prediction_data
-    os.makedirs(os.path.dirname(PREDICTIONS_FILE), exist_ok=True)
-    with open(PREDICTIONS_FILE, 'w') as f:
-        json.dump(predictions, f, indent=2)
-
-def get_saved_prediction(match_id: str):
-    """Get a saved prediction for a match"""
-    predictions = load_saved_predictions()
-    return predictions.get(str(match_id))
-
 # Load match data and enhanced features
-matches_df = pd.read_csv(base_path / 'required' / 'data' / 'raw' / 'pl' / 'pl_all_seasons_combined.csv')
+# NOTE: pl_2010_2026_train_data.csv is the FULL 2010-11→2025-26 history (6,081
+# matches) that the v4 model was actually trained on — pl_all_seasons_combined.csv
+# only has ~1,050 recent rows and produces wildly different ELO/form features.
+matches_df = pd.read_csv(base_path / 'required' / 'data' / 'raw' / 'pl' / 'pl_2010_2026_train_data.csv')
 
 # Merge in Championship history for promoted teams (Coventry, Hull, etc.) —
 # their top-flight-only record is too short for the 5-match feature window.
@@ -469,7 +449,7 @@ _promoted_hist_path = base_path / 'required' / 'data' / 'raw' / 'pl' / 'promoted
 if _promoted_hist_path.exists():
     matches_df = pd.concat([matches_df, pd.read_csv(_promoted_hist_path)], ignore_index=True)
 
-matches_df['match_date'] = pd.to_datetime(matches_df['match_date'], errors='coerce')
+matches_df['match_date'] = pd.to_datetime(matches_df['match_date'], utc=True, errors='coerce')
 matches_df = matches_df[matches_df['status'].str.upper().isin(['FINISHED', 'COMPLETE'])].copy()
 
 # Drop rows with NaN goals
@@ -478,6 +458,10 @@ matches_df = matches_df.dropna(subset=['home_goals', 'away_goals']).copy()
 # Convert goals to integers
 matches_df['home_goals'] = matches_df['home_goals'].astype(int)
 matches_df['away_goals'] = matches_df['away_goals'].astype(int)
+
+# Chronological order is required — v4 feature windows (_v4_attack_defense's
+# .tail(window)) rely on row order, not a per-call sort, to find recent form.
+matches_df = matches_df.dropna(subset=['match_date']).sort_values('match_date').reset_index(drop=True)
 
 # Load player availability
 try:
@@ -879,15 +863,166 @@ def get_team_form(team: str, up_to_gameweek: int = None) -> List[str]:
     return form[-5:]  # Last 5 matches
 
 
+# ══════════════════════════════════════════════════════════════════════════
+# v4 feature engineering — ported verbatim from scripts/preview_gw1_gw2.py
+# so live /predict produces the EXACT same 162 columns the v4 model was
+# trained on (ELO, rolling f5/f10/f3 windows, attack/defense, H2H, lambdas).
+# The legacy calculate_team_features() below only feeds display stats now.
+# ══════════════════════════════════════════════════════════════════════════
+V4_PROMOTED_TEAMS = {'Coventry City FC', 'Hull City AFC', 'Ipswich Town FC'}
+
+def _v4_form(team, hist, n, venue='all'):
+    if venue == 'home':
+        tm = hist[hist['home_team'] == team].copy(); tm['gf'] = tm['home_goals']; tm['ga'] = tm['away_goals']
+    elif venue == 'away':
+        tm = hist[hist['away_team'] == team].copy(); tm['gf'] = tm['away_goals']; tm['ga'] = tm['home_goals']
+    else:
+        h = hist[hist['home_team'] == team].copy(); h['gf'] = h['home_goals']; h['ga'] = h['away_goals']
+        a = hist[hist['away_team'] == team].copy(); a['gf'] = a['away_goals']; a['ga'] = a['home_goals']
+        tm = pd.concat([h, a])
+    tm = tm.sort_values('match_date').tail(n)
+    if len(tm) == 0:
+        return {'pts': 0, 'ppg': 0, 'gf': 0, 'ga': 0, 'gd': 0, 'wins': 0, 'draws': 0, 'losses': 0,
+                'cs': 0, 'btts': 0, 'o25': 0, 'avg_gf': 0, 'avg_ga': 0, 'n': 0}
+    tm = tm.copy()
+    tm['W'] = (tm['gf'] > tm['ga']).astype(int); tm['D'] = (tm['gf'] == tm['ga']).astype(int); tm['L'] = (tm['gf'] < tm['ga']).astype(int)
+    tm['pts_m'] = tm['W'] * 3 + tm['D']
+    gf = int(tm['gf'].sum()); ga = int(tm['ga'].sum())
+    return {'pts': int(tm['pts_m'].sum()), 'ppg': float(tm['pts_m'].mean()),
+            'gf': gf, 'ga': ga, 'gd': gf - ga,
+            'wins': int(tm['W'].sum()), 'draws': int(tm['D'].sum()), 'losses': int(tm['L'].sum()),
+            'cs': int((tm['ga'] == 0).sum()), 'btts': int(((tm['gf'] > 0) & (tm['ga'] > 0)).sum()),
+            'o25': int(((tm['gf'] + tm['ga']) > 2.5).sum()),
+            'avg_gf': gf / len(tm), 'avg_ga': ga / len(tm), 'n': len(tm)}
+
+
+def _v4_attack_defense(team, hist, role='home', window=10):
+    if role == 'home':
+        scored = hist[hist['home_team'] == team]['home_goals'].tail(window)
+        conceded = hist[hist['home_team'] == team]['away_goals'].tail(window)
+    else:
+        scored = hist[hist['away_team'] == team]['away_goals'].tail(window)
+        conceded = hist[hist['away_team'] == team]['home_goals'].tail(window)
+    lg = (hist['home_goals'].mean() if role == 'home' else hist['away_goals'].mean()) if len(hist) > 0 else 1.3
+    atk = scored.mean() if len(scored) > 0 else lg
+    dfs = conceded.mean() if len(conceded) > 0 else lg
+    return atk / max(lg, 0.1), dfs / max(lg, 0.1)
+
+
+def _v4_h2h(home, away, hist, n=5):
+    mask = (((hist['home_team'] == home) & (hist['away_team'] == away)) | ((hist['home_team'] == away) & (hist['away_team'] == home)))
+    m = hist[mask].tail(n)
+    if len(m) == 0:
+        return {'h2h_n': 0, 'h2h_hw': 0, 'h2h_aw': 0, 'h2h_d': 0, 'h2h_hwr': 0.45, 'h2h_avg_g': 2.7}
+    hw = ad = dr = 0; goals = []
+    for _, r in m.iterrows():
+        hg, ag = (r['home_goals'], r['away_goals']) if r['home_team'] == home else (r['away_goals'], r['home_goals'])
+        goals.append(hg + ag)
+        if hg > ag: hw += 1
+        elif ag > hg: ad += 1
+        else: dr += 1
+    k = len(m)
+    return {'h2h_n': k, 'h2h_hw': hw, 'h2h_aw': ad, 'h2h_d': dr, 'h2h_hwr': hw / k, 'h2h_avg_g': float(np.mean(goals))}
+
+
+def build_v4_feature_dict(home: str, away: str, gw: int, hist=None) -> Dict:
+    """Build the exact feature dict the v4 model was trained on for one fixture."""
+    if hist is None:
+        hist = matches_df
+    f = {}
+
+    for pfx, team, venue in [('home', home, 'all'), ('away', away, 'all'),
+                              ('home_v', home, 'home'), ('away_v', away, 'away')]:
+        for n, tag in [(5, '5'), (10, '10')]:
+            for k, v in _v4_form(team, hist, n, venue).items():
+                f[f'{pfx}_f{tag}_{k}'] = v
+
+    for pfx, team in [('home', home), ('away', away)]:
+        for k, v in _v4_form(team, hist, 3).items():
+            f[f'{pfx}_f3_{k}'] = v
+
+    for pfx, team in [('home', home), ('away', away)]:
+        l5n = max(_v4_form(team, hist, 5)['n'], 1); l10n = max(_v4_form(team, hist, 10)['n'], 1)
+        l5 = _v4_form(team, hist, 5)['pts'] / (l5n * 3); l10 = _v4_form(team, hist, 10)['pts'] / (l10n * 3)
+        f[f'{pfx}_momentum'] = l5 - l10
+
+    h_atk, h_def = _v4_attack_defense(home, hist, 'home', 10)
+    a_atk, a_def = _v4_attack_defense(away, hist, 'away', 10)
+    f.update({'home_atk_str': h_atk, 'home_def_str': h_def, 'away_atk_str': a_atk, 'away_def_str': a_def,
+              'atk_diff': h_atk - a_atk, 'def_diff': a_def - h_def})
+
+    hist_s = hist[hist['season'] == '2025-26']
+    for pfx, team in [('home', home), ('away', away)]:
+        h_ = hist_s[hist_s['home_team'] == team].copy(); h_['gf'] = h_['home_goals']; h_['ga'] = h_['away_goals']
+        a_ = hist_s[hist_s['away_team'] == team].copy(); a_['gf'] = a_['away_goals']; a_['ga'] = a_['home_goals']
+        tm_ = pd.concat([h_, a_])
+        if len(tm_) > 0:
+            tm_['W'] = (tm_['gf'] > tm_['ga']).astype(int); tm_['D'] = (tm_['gf'] == tm_['ga']).astype(int)
+            n = len(tm_)
+            f[f'{pfx}_season_ppg'] = (tm_['W'].sum() * 3 + tm_['D'].sum()) / n
+            f[f'{pfx}_season_gf_pg'] = float(tm_['gf'].mean())
+            f[f'{pfx}_season_ga_pg'] = float(tm_['ga'].mean())
+            f[f'{pfx}_season_played'] = n
+        else:
+            f[f'{pfx}_season_ppg'] = 0; f[f'{pfx}_season_gf_pg'] = 0
+            f[f'{pfx}_season_ga_pg'] = 0; f[f'{pfx}_season_played'] = 0
+
+    for pfx, team in [('home', home), ('away', away)]:
+        h_ = hist[hist['home_team'] == team].copy(); h_['gf'] = h_['home_goals']; h_['ga'] = h_['away_goals']
+        a_ = hist[hist['away_team'] == team].copy(); a_['gf'] = a_['away_goals']; a_['ga'] = a_['home_goals']
+        tm_ = pd.concat([h_, a_]).sort_values('match_date').tail(10)
+        if len(tm_) > 2:
+            tm_['p_'] = np.where(tm_['gf'] > tm_['ga'], 3, np.where(tm_['gf'] == tm_['ga'], 1, 0))
+            f[f'{pfx}_consistency'] = float(tm_['p_'].std())
+        else:
+            f[f'{pfx}_consistency'] = 1.5
+
+    f.update({'home_rest': 7.0, 'away_rest': 7.0, 'rest_adv': 0.0})
+
+    # ELO: compute from scratch over full history (same as training/preview)
+    elo = {}
+    DEFAULT_PL = 1500.0; DEFAULT_PROMO = 1350.0
+    for _, r in hist.sort_values('match_date').iterrows():
+        for t in [r['home_team'], r['away_team']]:
+            if t not in elo:
+                elo[t] = DEFAULT_PROMO if t in V4_PROMOTED_TEAMS else DEFAULT_PL
+        hg, ag = r['home_goals'], r['away_goals']
+        h_, a_ = r['home_team'], r['away_team']
+        outcome = 0 if hg > ag else (1 if hg == ag else 2)
+        eh = 1 / (1 + 10 ** ((elo.get(a_, DEFAULT_PL) - elo.get(h_, DEFAULT_PL)) / 400))
+        sh = [1, 0.5, 0][outcome]
+        elo[h_] = elo.get(h_, DEFAULT_PL) + 32 * (sh - eh)
+        elo[a_] = elo.get(a_, DEFAULT_PL) + 32 * ((1 - sh) - (1 - eh))
+    he = elo.get(home, DEFAULT_PROMO if home in V4_PROMOTED_TEAMS else DEFAULT_PL)
+    ae = elo.get(away, DEFAULT_PROMO if away in V4_PROMOTED_TEAMS else DEFAULT_PL)
+    f.update({'home_elo': he, 'away_elo': ae, 'elo_diff': he - ae, 'elo_ratio': he / max(ae, 1)})
+
+    f.update(_v4_h2h(home, away, hist))
+
+    f.update({'gameweek': float(gw), 'season_progress': float(gw) / 38.0})
+    f.update({'home_promoted': int(home in V4_PROMOTED_TEAMS), 'away_promoted': int(away in V4_PROMOTED_TEAMS),
+              'promo_match': int(home in V4_PROMOTED_TEAMS or away in V4_PROMOTED_TEAMS)})
+
+    lg_h = hist['home_goals'].mean() if len(hist) > 0 else 1.4
+    lg_a = hist['away_goals'].mean() if len(hist) > 0 else 1.1
+    lam_h = max(h_atk * a_def * lg_h, 0.1); lam_a = max(a_atk * h_def * lg_a, 0.1)
+    f.update({'lambda_h': lam_h, 'lambda_a': lam_a, 'lambda_diff': lam_h - lam_a})
+
+    for key in ['f5_pts', 'f5_ppg', 'f5_gd', 'f10_ppg', 'f10_gd', 'f5_wins']:
+        f[f'diff_{key}'] = f.get(f'home_{key}', 0) - f.get(f'away_{key}', 0)
+
+    return f
+
+
 def calculate_team_features(team: str, opponent: str, is_home: bool, gameweek: int = None) -> Dict:
-    """Calculate 125 features matching training script (v2+v3 combined)"""
+    """Calculate display-only stats (home_stats/away_stats/standings context).
+    NOT used to feed the models — see build_v4_feature_dict() for that.
+    Falls back to safe defaults for teams with sparse/no PL history (e.g.
+    newly-promoted sides) instead of blocking the whole /predict call."""
     team_matches = matches_df[
         (matches_df['home_team'] == team) | (matches_df['away_team'] == team)
     ].sort_values('match_date').tail(20)
-    
-    if len(team_matches) < 5:
-        return None
-    
+
     features = {}
     prefix = 'home' if is_home else 'away'
     gw = gameweek if gameweek else 20
@@ -1865,11 +2000,16 @@ async def predict_match(request: PredictionRequest, user: str = Depends(get_curr
         all_features['availability_differential'] = all_features['home_availability_rate'] - all_features['away_availability_rate']
         all_features['rest_differential'] = 0
 
-        # Fill in all features that the models were trained on (ELO, attack/defense strength, etc.)
-        all_features = fill_missing_score_features(all_features)
+        # NOTE: `all_features` (legacy V2/V3 calc above) is kept only for the
+        # human-readable home_stats/away_stats/standings context later in this
+        # response — it does NOT feed the models. The v4 ensemble was trained
+        # on ELO/rolling-window features, built here with the same pipeline
+        # used by scripts/preview_gw1_gw2.py so live predictions match exactly.
+        gw_for_features = request.gameweek or all_features['gameweek']
+        v4_features = build_v4_feature_dict(request.home_team, request.away_team, gw_for_features)
 
         # Prepare feature vector — now contains every feature all three models need
-        feature_df = pd.DataFrame([all_features])
+        feature_df = pd.DataFrame([v4_features])
         # Safety: add any still-missing columns with 0
         for col in list(base_features) + list(lineup_features) + list(score_features):
             if col not in feature_df.columns:
@@ -2163,40 +2303,68 @@ async def predict_match(request: PredictionRequest, user: str = Depends(get_curr
                     Prediction.gameweek == gw,
                 ).first()
 
-            prediction_fields = dict(
-                match_id=canonical_mid,
-                home_team=request.home_team,
-                away_team=request.away_team,
-                gameweek=gw,
-                season="2026-27",
-                predicted_outcome=formatted_prediction['prediction'].replace('_', ' ').title(),
-                predicted_home_goals=home_goals,
-                predicted_away_goals=away_goals,
-                # CORRECT INDICES: 0=home_win, 1=draw, 2=away_win
-                base_home_prob=float(base_proba[0]),
-                base_draw_prob=float(base_proba[1]),
-                base_away_prob=float(base_proba[2]),
-                lineup_home_prob=float(lineup_proba[0]),
-                lineup_draw_prob=float(lineup_proba[1]),
-                lineup_away_prob=float(lineup_proba[2]),
-                # Ensemble probabilities from final verdict
-                ensemble_home_prob=float(aligned_prediction['probabilities']['home_win']),
-                ensemble_draw_prob=float(aligned_prediction['probabilities']['draw']),
-                ensemble_away_prob=float(aligned_prediction['probabilities']['away_win']),
-                ensemble_method='verdict_first_ensemble',
-                confidence=float(top_confidence),
-                verdict=verdict_text,
-                updated_at=datetime.utcnow(),
-            )
+            # A finished match's first-ever prediction is the ground truth —
+            # never let a later /predict call (with drifted post-match features)
+            # overwrite it. Surface the frozen stored values instead.
+            match_finished = bool(actual_row and actual_row.status == 'FINISHED')
 
-            if prediction_record:
-                # UPDATE existing row
-                for k, v in prediction_fields.items():
-                    setattr(prediction_record, k, v)
+            if prediction_record and match_finished:
+                prediction_result["predicted_score"] = {
+                    "home": prediction_record.predicted_home_goals,
+                    "away": prediction_record.predicted_away_goals,
+                }
+                prediction_result["outcome_probabilities"] = {
+                    "home_win": prediction_record.ensemble_home_prob,
+                    "draw":     prediction_record.ensemble_draw_prob,
+                    "away_win": prediction_record.ensemble_away_prob,
+                }
+                prediction_result["base_outcome_probabilities"] = {
+                    "home_win": prediction_record.base_home_prob,
+                    "draw":     prediction_record.base_draw_prob,
+                    "away_win": prediction_record.base_away_prob,
+                }
+                prediction_result["lineup_outcome_probabilities"] = {
+                    "home_win": prediction_record.lineup_home_prob,
+                    "draw":     prediction_record.lineup_draw_prob,
+                    "away_win": prediction_record.lineup_away_prob,
+                }
+                prediction_result["confidence"] = prediction_record.confidence
+                prediction_result["prediction_statement"] = prediction_record.verdict
             else:
-                # INSERT new row
-                prediction_record = Prediction(**prediction_fields)
-                db.add(prediction_record)
+                prediction_fields = dict(
+                    match_id=canonical_mid,
+                    home_team=request.home_team,
+                    away_team=request.away_team,
+                    gameweek=gw,
+                    season="2026-27",
+                    predicted_outcome=formatted_prediction['prediction'].replace('_', ' ').title(),
+                    predicted_home_goals=home_goals,
+                    predicted_away_goals=away_goals,
+                    # CORRECT INDICES: 0=home_win, 1=draw, 2=away_win
+                    base_home_prob=float(base_proba[0]),
+                    base_draw_prob=float(base_proba[1]),
+                    base_away_prob=float(base_proba[2]),
+                    lineup_home_prob=float(lineup_proba[0]),
+                    lineup_draw_prob=float(lineup_proba[1]),
+                    lineup_away_prob=float(lineup_proba[2]),
+                    # Ensemble probabilities from final verdict
+                    ensemble_home_prob=float(aligned_prediction['probabilities']['home_win']),
+                    ensemble_draw_prob=float(aligned_prediction['probabilities']['draw']),
+                    ensemble_away_prob=float(aligned_prediction['probabilities']['away_win']),
+                    ensemble_method='verdict_first_ensemble',
+                    confidence=float(top_confidence),
+                    verdict=verdict_text,
+                    updated_at=datetime.utcnow(),
+                )
+
+                if prediction_record:
+                    # UPDATE existing row (match not yet finished — allowed to change)
+                    for k, v in prediction_fields.items():
+                        setattr(prediction_record, k, v)
+                else:
+                    # INSERT new row
+                    prediction_record = Prediction(**prediction_fields)
+                    db.add(prediction_record)
 
             db.commit()
             prediction_result["prediction_id"] = prediction_record.id
@@ -2216,44 +2384,6 @@ async def predict_match(request: PredictionRequest, user: str = Depends(get_curr
         raise
     except Exception as e:
         raise HTTPException(status_code=500, detail=f"Prediction error: {str(e)}")
-
-
-@app.post("/save-prediction/{match_id}")
-async def save_prediction(match_id: str, prediction: dict, user: str = Depends(get_current_user)):
-    """Save a prediction for a match before it starts"""
-    try:
-        # Add timestamp if not present
-        if 'timestamp' not in prediction:
-            prediction['timestamp'] = datetime.now().isoformat()
-        
-        save_prediction_to_file(match_id, prediction)
-        return {"status": "success", "message": "Prediction saved", "match_id": match_id}
-    except Exception as e:
-        raise HTTPException(status_code=500, detail=f"Error saving prediction: {str(e)}")
-
-
-@app.get("/get-prediction/{match_id}")
-async def get_prediction(match_id: str, user: str = Depends(get_current_user)):
-    """Get saved prediction for a match"""
-    try:
-        prediction = get_saved_prediction(match_id)
-        if prediction is None:
-            raise HTTPException(status_code=404, detail="No prediction found for this match")
-        return prediction
-    except HTTPException:
-        raise
-    except Exception as e:
-        raise HTTPException(status_code=500, detail=f"Error retrieving prediction: {str(e)}")
-
-
-@app.get("/predictions/all")
-async def get_all_predictions(user: str = Depends(get_current_user)):
-    """Get all saved predictions"""
-    try:
-        predictions = load_saved_predictions()
-        return {"predictions": predictions, "total": len(predictions)}
-    except Exception as e:
-        raise HTTPException(status_code=500, detail=f"Error retrieving predictions: {str(e)}")
 
 
 @app.get("/prediction-history")
