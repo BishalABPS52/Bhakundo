@@ -462,6 +462,13 @@ def get_saved_prediction(match_id: str):
 
 # Load match data and enhanced features
 matches_df = pd.read_csv(base_path / 'required' / 'data' / 'raw' / 'pl' / 'pl_all_seasons_combined.csv')
+
+# Merge in Championship history for promoted teams (Coventry, Hull, etc.) —
+# their top-flight-only record is too short for the 5-match feature window.
+_promoted_hist_path = base_path / 'required' / 'data' / 'raw' / 'pl' / 'promoted_teams_history.csv'
+if _promoted_hist_path.exists():
+    matches_df = pd.concat([matches_df, pd.read_csv(_promoted_hist_path)], ignore_index=True)
+
 matches_df['match_date'] = pd.to_datetime(matches_df['match_date'], errors='coerce')
 matches_df = matches_df[matches_df['status'].str.upper().isin(['FINISHED', 'COMPLETE'])].copy()
 
