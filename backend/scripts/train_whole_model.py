@@ -72,7 +72,7 @@ def load_all_data():
     pl_df = pd.read_csv(pl_file)
     pl_df['home_goals']  = pl_df['home_goals'].astype(int)
     pl_df['away_goals']  = pl_df['away_goals'].astype(int)
-    pl_df['match_date']  = pd.to_datetime(pl_df['match_date'], utc=True, errors='coerce')
+    pl_df['match_date']  = pd.to_datetime(pl_df['match_date'], format='mixed', utc=True, errors='coerce')
     pl_df = pl_df.dropna(subset=['match_date'])
     pl_df['competition'] = 'PL'
     pl_df['sample_weight'] = 1.0
@@ -102,7 +102,7 @@ def load_all_data():
     promo_extra = pd.DataFrame()
     if promo_file.exists():
         promo_raw = pd.read_csv(promo_file)
-        promo_raw['match_date'] = pd.to_datetime(promo_raw['match_date'], utc=True, errors='coerce')
+        promo_raw['match_date'] = pd.to_datetime(promo_raw['match_date'], format='mixed', dayfirst=True, utc=True, errors='coerce')
         promo_raw = promo_raw.dropna(subset=['match_date', 'home_goals', 'away_goals'])
         promo_raw['home_goals'] = promo_raw['home_goals'].astype(int)
         promo_raw['away_goals'] = promo_raw['away_goals'].astype(int)

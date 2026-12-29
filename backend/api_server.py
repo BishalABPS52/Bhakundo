@@ -447,9 +447,17 @@ matches_df = pd.read_csv(base_path / 'required' / 'data' / 'raw' / 'pl' / 'pl_20
 # their top-flight-only record is too short for the 5-match feature window.
 _promoted_hist_path = base_path / 'required' / 'data' / 'raw' / 'pl' / 'promoted_teams_history.csv'
 if _promoted_hist_path.exists():
-    matches_df = pd.concat([matches_df, pd.read_csv(_promoted_hist_path)], ignore_index=True)
+    _promoted = pd.read_csv(_promoted_hist_path)
+    _promoted['match_date'] = pd.to_datetime(
+        _promoted['match_date'], format='mixed', dayfirst=True, utc=True, errors='coerce'
+    ).dt.strftime('%Y-%m-%dT%H:%M:%SZ')
+    matches_df = pd.concat([matches_df, _promoted], ignore_index=True)
 
-matches_df['match_date'] = pd.to_datetime(matches_df['match_date'], utc=True, errors='coerce')
+_current_path = base_path / 'required' / 'data' / 'raw' / 'pl' / 'pl_2026_27_completed_matches.csv'
+if _current_path.exists():
+    matches_df = pd.concat([matches_df, pd.read_csv(_current_path)], ignore_index=True)
+
+matches_df['match_date'] = pd.to_datetime(matches_df['match_date'], format='mixed', utc=True, errors='coerce')
 matches_df = matches_df[matches_df['status'].str.upper().isin(['FINISHED', 'COMPLETE'])].copy()
 
 # Drop rows with NaN goals
@@ -962,7 +970,7 @@ def build_v4_feature_dict(home: str, away: str, gw: int, hist=None, as_of_date=N
     f.update({'home_atk_str': h_atk, 'home_def_str': h_def, 'away_atk_str': a_atk, 'away_def_str': a_def,
               'atk_diff': h_atk - a_atk, 'def_diff': a_def - h_def})
 
-    hist_s = hist[hist['season'] == '2025-26']
+    hist_s = hist[hist['season'] == '2026-27']
     for pfx, team in [('home', home), ('away', away)]:
         h_ = hist_s[hist_s['home_team'] == team].copy(); h_['gf'] = h_['home_goals']; h_['ga'] = h_['away_goals']
         a_ = hist_s[hist_s['away_team'] == team].copy(); a_['gf'] = a_['away_goals']; a_['ga'] = a_['home_goals']
